@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>ExamSpace Pre-Flight — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col studio-grid-bg antialiased">
+  <!-- Contextual ExamSpace Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/student" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span class="hidden sm:inline">Student Space</span>
+          <span class="sm:hidden">Back</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">EXAMSPACE</span>
+          <span class="hidden sm:inline font-headline text-headline-sm text-light-on-surface truncate">ExamSpace Pre-Flight</span>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm shrink-0">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">shield_lock</span>
+        <span>3-Strike Guard Enabled</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+
+    <!-- Left Exam Details & Pre-Flight Checks -->
+    <section class="lg:col-span-7 bg-light-surface-container-lowest rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-lg">
+      <div class="border-b border-light-outline-variant pb-gutter-md flex flex-wrap items-start justify-between gap-gutter-md">
+        <div>
+          <span class="font-mono text-mono-sm text-light-secondary">SCHEDULED ASSESSMENT · SINGLE ATTEMPT</span>
+          <h1 class="font-headline text-display-md-mobile md:text-headline-lg text-light-on-surface mt-1">Proctored ExamSpace Pre-Flight</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Local timezone sync · Camera, microphone &amp; fullscreen verification</p>
+        </div>
+        <span class="font-mono text-mono-sm px-3 py-1 rounded-full bg-success-container text-on-success-container">Window Ready</span>
+      </div>
+
+      <!-- 4 Key Exam Attributes -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+        <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Attempts</span>
+          <p class="font-headline text-headline-sm text-light-on-surface tabular-nums mt-1">1 / Email</p>
+        </div>
+        <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Violations</span>
+          <p class="font-headline text-headline-sm text-light-on-surface tabular-nums mt-1">3-Strike</p>
+        </div>
+        <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Grading</span>
+          <p class="font-headline text-headline-sm text-light-on-surface mt-1">MCQ + AI</p>
+        </div>
+        <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Proctoring</span>
+          <p class="font-headline text-headline-sm text-light-on-surface mt-1">Fullscreen</p>
+        </div>
+      </div>
+
+      <!-- Camera & Mic Verification -->
+      <div class="rounded-2xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">videocam</span>
+            <span class="font-title text-title-md text-light-on-surface">Biometric &amp; Device Pre-Flight</span>
+          </div>
+          <span id="preflight-badge" class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">Ready to Verify</span>
+        </div>
+
+        <div class="relative rounded-xl overflow-hidden border border-light-outline-variant bg-light-inverse-surface h-52 sm:h-56">
+          <video id="preflight-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+          <img id="preflight-poster" src="/static/assets/auth-biometrics.png" alt="ExamSpace camera pre-flight preview" class="w-full h-full object-cover object-top opacity-95">
+          <div class="absolute inset-x-0 top-0 h-0.5 bg-accent animate-scan-sweep pointer-events-none" aria-hidden="true"></div>
+          <div id="preflight-cam-label" class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm border border-light-on-surface-variant/30">
+            CAMERA PREVIEW · CLICK VERIFY DEVICES
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="flex items-end gap-1 h-5 px-2.5 py-1 rounded-lg bg-light-surface border border-light-outline-variant" aria-hidden="true">
+              <span class="w-1 h-3 rounded-full bg-light-secondary animate-wave-1"></span>
+              <span class="w-1 h-4 rounded-full bg-light-primary animate-wave-2"></span>
+              <span class="w-1 h-2.5 rounded-full bg-light-secondary animate-wave-3"></span>
+            </div>
+            <span id="mic-status-text" class="font-body text-body-md text-light-on-surface-variant">Camera &amp; microphone check pending</span>
+          </div>
+          <button type="button" onclick="runDevicePreflight()" class="px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm hover:bg-light-surface-container">
+            Run Device Check
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-gutter-sm">
+        <a href="/exam" class="flex-1 py-3.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change text-center">
+          Enter Fullscreen ExamSpace
+        </a>
+        <button type="button" onclick="downloadSampleCsv()" class="px-gutter-lg py-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container transition-colors">
+          View Sample CSV
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Obsidian 3-Strike Integrity Rules -->
+    <aside class="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-on-surface-variant/30 flex flex-col gap-gutter-lg">
+      <span class="font-mono text-mono-sm text-light-inverse-primary">INTEGRITY RULES</span>
+      <h2 class="font-headline text-display-md-mobile text-light-inverse-on-surface">Stay in fullscreen until you submit.</h2>
+      <p class="font-body text-body-md text-light-inverse-on-surface/80">ExamSpace monitors tab switches, window focus, and camera continuity to keep assessments fair for everyone.</p>
+
+      <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+        <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-inverse-primary" aria-hidden="true">fullscreen</span>
+          <div>
+            <p class="font-title text-title-md text-light-inverse-on-surface">3-Strike Violation Guard</p>
+            <p class="font-body text-body-md text-light-inverse-on-surface/75">Leaving fullscreen or switching tabs logs a strike. Three strikes auto-submit your attempt.</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-inverse-primary" aria-hidden="true">save</span>
+          <div>
+            <p class="font-title text-title-md text-light-inverse-on-surface">Auto-Saved Answers &amp; Logs</p>
+            <p class="font-body text-body-md text-light-inverse-on-surface/75">Every MCQ selection and theory response saves immediately, with timestamped CSV audit export.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="telegram-alerts" class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div>
+          <p class="font-mono text-mono-sm text-light-inverse-primary">TELEGRAM WEBHOOK</p>
+          <p class="font-body text-body-md text-light-inverse-on-surface/80">Live test opening alerts active</p>
+        </div>
+        <button type="button" onclick="window.openTelegramConfigModal()" class="px-3 py-1.5 rounded-full bg-light-surface text-light-primary font-body text-label-sm">Configure</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    let pfStream = null;
+    async function runDevicePreflight() {
+      const badge = document.getElementById('preflight-badge');
+      const micText = document.getElementById('mic-status-text');
+      const camLabel = document.getElementById('preflight-cam-label');
+      const vid = document.getElementById('preflight-video');
+      const poster = document.getElementById('preflight-poster');
+      if (!navigator.mediaDevices?.getUserMedia) {
+        badge.textContent = 'Browser Check';
+        micText.textContent = 'MediaDevices API unavailable here — open over HTTPS or localhost.';
+        return;
+      }
+      try {
+        pfStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        vid.srcObject = pfStream;
+        vid.classList.remove('hidden');
+        poster.classList.add('hidden');
+        badge.textContent = 'All Checks Passed';
+        micText.textContent = 'Camera & microphone signal verified';
+        camLabel.textContent = 'LIVE CAMERA & MIC VERIFIED';
+        if (window.NX) window.NX.toast('Camera and microphone pre-flight passed!', 'success');
+      } catch (err) {
+        badge.textContent = 'Permission Needed';
+        micText.textContent = 'Allow camera & microphone permissions in your browser to enter ExamSpace.';
+        if (window.NX) window.NX.toast('Could not access camera/microphone.', 'warning');
+      }
+    }
+
+    function downloadSampleCsv() {
+      const csv = [
+        'student_name,student_email,status,score,max_score,violations,submitted_at',
+        'Aarav Mehta,aarav.mehta@university.edu,submitted,46,50,0,2026-12-10T15:18:22Z',
+        'Priya Nair,priya.nair@university.edu,submitted,44,50,1,2026-12-10T15:24:09Z',
+        'Rohan Kulkarni,rohan.k@university.edu,auto_submitted,38,50,3,2026-12-10T15:11:04Z'
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'examspace_sample_results.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (window.NX) window.NX.toast('Sample ExamSpace CSV downloaded.', 'success');
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (pfStream) pfStream.getTracks().forEach((t) => t.stop());
+    });
+  </script>
+</body>
+</html>

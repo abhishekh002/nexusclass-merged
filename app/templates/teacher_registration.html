@@ -1,0 +1,89 @@
+{% extends "_registration_shell.html" %}
+{% set is_login = false %}
+{% set role_label = "Teacher" %}
+{% set other_role = "student" %}
+{% set space_label = "FACULTY ONBOARDING" %}
+{% set page_heading = "Create Teacher Account" %}
+{% set header_badge = "Faculty Lead" %}
+{% set sign_in_url = "/teacher/auth" %}
+{% set right_eyebrow = "FACULTY STUDIO" %}
+{% set hero_title = "Everything ready on day one." %}
+{% set hero_description = "Take classroom attendance, convert blackboard captures into Markdown study notes, and manage proctored ExamSpace tests." %}
+{% set hero_image = "hero-mobile.png" %}
+{% set form_description = "Verify your institutional email with a 6-digit OTP and set up your faculty workspace." %}
+{% set features = [
+  "Panoramic Roll Call: Verify an entire lecture hall in seconds and review before saving.",
+  "Blackboard Converter: Turn whiteboard equations into clean Markdown notes.",
+  "ExamSpace & AI Grading: Launch timed fullscreen tests with 3-strike logs and CSV export."
+] %}
+
+{% block dependencies %}
+<script src="/static/js/teacher_registration.js?v=2" defer></script>
+{% endblock %}
+
+{% block form %}
+<div id="teacher-registration-message" class="registration-message" role="status" tabindex="-1" hidden></div>
+<form id="teacher-registration-form" class="registration-form" action="/api/auth/teacher/register" method="post">
+  <input type="hidden" name="require_email_verification" value="1">
+  <div class="registration-row">
+    <label>Full Name &amp; Title
+      <input name="name" type="text" autocomplete="name" placeholder="Dr. Elena Vance" required>
+    </label>
+    <label>Username
+      <input name="username" type="text" autocomplete="username" placeholder="elena_vance" required>
+    </label>
+  </div>
+
+  <div class="registration-field">
+    <div class="registration-email-head">
+      <label for="teacher-registration-email">Institutional Email</label>
+      <span id="teacher-email-badge" class="registration-verify-badge" data-state="unverified">Unverified</span>
+    </div>
+    <div class="registration-email-group">
+      <input id="teacher-registration-email" name="email" type="email" autocomplete="email" placeholder="elena.vance@university.edu" required>
+      <button id="teacher-send-otp-btn" type="button" class="registration-pill-btn">Verify Email</button>
+    </div>
+  </div>
+
+  <div id="teacher-otp-box" class="registration-otp-box" hidden>
+    <div class="registration-email-head">
+      <label for="teacher-otp-input">6-Digit Verification OTP</label>
+      <span id="teacher-otp-countdown" style="font-family:'IBM Plex Mono',monospace;font-size:12px;"></span>
+    </div>
+    <div class="registration-otp-row">
+      <input id="teacher-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+      <button id="teacher-verify-otp-btn" type="button" class="registration-pill-btn is-primary">Verify OTP</button>
+    </div>
+    <div class="registration-otp-meta">
+      <span>Check your inbox or spam folder for the 6-digit code.</span>
+      <button id="teacher-resend-otp-btn" type="button" class="registration-text-btn" disabled>Resend OTP</button>
+    </div>
+  </div>
+
+  <div class="registration-row">
+    <div class="registration-field">
+      <label for="teacher-registration-password">Password</label>
+      <div class="registration-password">
+        <input id="teacher-registration-password" name="password" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" minlength="6" required>
+        <button type="button" data-password-toggle="teacher-registration-password" aria-label="Show password">Show</button>
+      </div>
+    </div>
+    <div class="registration-field">
+      <label for="teacher-registration-confirm">Confirm Password</label>
+      <div class="registration-password">
+        <input id="teacher-registration-confirm" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter password" minlength="6" required>
+        <button type="button" data-password-toggle="teacher-registration-confirm" aria-label="Show password confirmation">Show</button>
+      </div>
+    </div>
+  </div>
+  <button class="registration-submit" type="submit">
+    <span>Complete Teacher Registration</span><span aria-hidden="true">→</span>
+  </button>
+</form>
+<a id="teacher-registration-continue" class="registration-submit" href="/teacher/auth" hidden>Continue to Sign In</a>
+{% endblock %}
+
+{% block footer_links %}
+<span>Already have a faculty account? <a class="reg-primary-link" href="/teacher/auth">Sign in to Teacher Space</a></span>
+<a href="/student/auth?mode=register">Register as Student →</a>
+{% endblock %}

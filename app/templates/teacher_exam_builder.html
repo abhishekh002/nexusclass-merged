@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>ExamSpace Test Builder — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  <!-- Contextual Teacher Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/teacher?tab=livetests" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Teacher Space</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span id="eb-subj-pill" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">EXAM BUILDER</span>
+          <span class="hidden sm:inline font-headline text-headline-sm text-light-on-surface truncate">ExamSpace Test Builder</span>
+        </div>
+      </div>
+
+      <button id="eb-publish-btn" type="button" onclick="publishBuiltTest()" class="px-gutter-md md:px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-lg hover:bg-light-primary-container shrink-0">
+        Schedule &amp; Notify Telegram
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg">
+
+    <div id="builder-publish-banner" role="status" class="hidden rounded-xl bg-success-container text-on-success-container p-gutter-md font-body text-body-md flex items-center justify-between gap-3">
+      <span id="builder-publish-text">ExamSpace test scheduled and Telegram alert queued.</span>
+      <a href="/teacher?tab=livetests" class="font-body text-label-lg underline shrink-0">View Live Tests</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+
+      <!-- Left Exam Configuration & Question List -->
+      <section class="lg:col-span-7 bg-light-surface-container-lowest rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+          <div>
+            <span class="font-mono text-mono-sm text-light-secondary">NEW EXAMSPACE SESSION</span>
+            <h1 class="font-headline text-headline-md md:text-headline-lg text-light-on-surface mt-1">Configure &amp; Author Questions</h1>
+          </div>
+          <button id="eb-ai-gen-btn" type="button" onclick="generateBuilderQuestions()" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm hover:opacity-90">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+            <span>Generate with AI</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Subject *</span>
+            <select id="eb-subject" onchange="updateBuilderBadge()" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md"></select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Linked Course Note (Optional)</span>
+            <select id="eb-note" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md">
+              <option value="">Standalone / External Context</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Assessment Title *</span>
+            <input id="eb-title" type="text" placeholder="Neural Systems Midterm" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Duration (min)</span>
+            <input id="eb-dur" type="number" min="5" max="480" value="45" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-md tabular-nums">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Topics (comma separated) *</span>
+            <input id="eb-topics" type="text" placeholder="Fourier, Nyquist, ECG" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Start Time</span>
+            <input id="eb-start" type="datetime-local" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-sm">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Deadline</span>
+            <input id="eb-end" type="datetime-local" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-sm">
+          </label>
+        </div>
+
+        <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-wrap items-center gap-gutter-sm">
+          <label class="flex items-center gap-2 font-body text-label-sm text-light-on-surface-variant">
+            <span>Count</span>
+            <input id="eb-qcount" type="number" min="1" max="30" value="5" class="w-16 px-2 py-1.5 rounded-md border border-light-outline-variant bg-light-surface font-mono text-mono-sm">
+          </label>
+          <select id="eb-diff" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm">
+            <option>Easy</option><option selected>Medium</option><option>Hard</option>
+          </select>
+          <select id="eb-mix" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm">
+            <option selected>Mixed</option><option>MCQ</option><option>Theory</option>
+          </select>
+          <button type="button" onclick="addManualQuestion()" class="ml-auto px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">+ Add Question</button>
+        </div>
+
+        <!-- Question Cards -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 id="eb-q-heading" class="font-title text-title-md text-light-on-surface">Authored Questions (0 Total)</h2>
+          </div>
+          <div id="eb-questions-list" class="flex flex-col gap-gutter-md">
+            <p class="font-body text-body-md text-light-on-surface-variant">Click <strong>Generate with AI</strong> or <strong>+ Add Question</strong> to author test items.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Obsidian Proctoring & Guard Settings -->
+      <aside class="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-on-surface-variant/30 flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <span class="w-12 h-12 rounded-full bg-light-primary-container border border-light-on-surface-variant/40 flex items-center justify-center font-headline text-title-md shrink-0">
+            {{ (teacher.name or teacher.username or 'T')[:1] | upper }}
+          </span>
+          <div>
+            <span class="font-mono text-mono-sm text-light-inverse-primary">PROCTORING POLICY</span>
+            <h2 class="font-headline text-headline-sm text-light-inverse-on-surface">ExamSpace Security</h2>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-md text-light-inverse-on-surface">Fullscreen 3-Strike Guard</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75">Auto-submit on 3rd tab/focus violation.</p>
+            </div>
+            <button type="button" onclick="toggleGuardBtn(this)" class="px-3 py-1 rounded-full bg-light-surface text-light-primary font-mono text-mono-sm shrink-0">ON</button>
+          </div>
+
+          <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-md text-light-inverse-on-surface">Biometric Pre-Flight</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75">Require Face ID + mic check before entry.</p>
+            </div>
+            <button type="button" onclick="toggleGuardBtn(this)" class="px-3 py-1 rounded-full bg-light-surface text-light-primary font-mono text-mono-sm shrink-0">ON</button>
+          </div>
+
+          <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-md text-light-inverse-on-surface">Single-Attempt Lock</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75">Prevent re-entry after submission.</p>
+            </div>
+            <button type="button" onclick="toggleGuardBtn(this)" class="px-3 py-1 rounded-full bg-light-surface text-light-primary font-mono text-mono-sm shrink-0">ON</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    let EB_SUBJECTS = [];
+    let EB_NOTES = [];
+    let EB_QUESTIONS = [];
+
+    function toggleGuardBtn(btn) {
+      const on = btn.textContent.trim() !== 'ON';
+      btn.textContent = on ? 'ON' : 'OFF';
+      btn.classList.toggle('bg-light-surface', on);
+      btn.classList.toggle('text-light-primary', on);
+      btn.classList.toggle('bg-light-inverse-surface', !on);
+      btn.classList.toggle('text-light-inverse-on-surface', !on);
+    }
+
+    function updateBuilderBadge() {
+      const sid = document.getElementById('eb-subject').value;
+      const subj = EB_SUBJECTS.find((s) => String(s.subject_id) === String(sid));
+      if (subj) document.getElementById('eb-subj-pill').textContent = subj.subject_code || 'COURSE';
+    }
+
+    function renderBuilderQuestions() {
+      document.getElementById('eb-q-heading').textContent = `Authored Questions (${EB_QUESTIONS.length} Total)`;
+      const list = document.getElementById('eb-questions-list');
+      if (!EB_QUESTIONS.length) {
+        list.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">Click <strong>Generate with AI</strong> or <strong>+ Add Question</strong> to author test items.</p>';
+        return;
+      }
+      list.innerHTML = EB_QUESTIONS.map((q, idx) => `
+        <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-light-secondary">Q${String(idx + 1).padStart(2, '0')} · ${(q.type || 'mcq').toUpperCase()} · ${q.marks || q.max_marks || 2} PTS</span>
+            <div class="flex items-center gap-2">
+              ${q.type === 'mcq' ? `<span class="font-mono text-mono-sm text-on-success-container bg-success-container px-2 py-0.5 rounded-full">Answer: ${String.fromCharCode(65 + (q.answer_index || 0))}</span>` : '<span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container px-2 py-0.5 rounded-full">AI Rubric Attached</span>'}
+              <button type="button" onclick="EB_QUESTIONS.splice(${idx}, 1); renderBuilderQuestions();" class="font-body text-label-sm text-light-error hover:underline">Remove</button>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface">${window.NX.esc(q.question)}</p>
+        </article>
+      `).join('');
+    }
+
+    function addManualQuestion() {
+      const q = prompt('Enter question text:');
+      if (!q || !q.trim()) return;
+      EB_QUESTIONS.push({
+        type: 'mcq',
+        question: q.trim(),
+        options: ['Option A', 'Option B', 'Option C', 'Option D'],
+        answer_index: 0,
+        marks: 2,
+      });
+      renderBuilderQuestions();
+    }
+
+    async function generateBuilderQuestions() {
+      const topics = document.getElementById('eb-topics').value.trim();
+      if (!topics) return window.NX.toast('Enter at least one topic first.', 'warning');
+      const btn = document.getElementById('eb-ai-gen-btn');
+      btn.disabled = true; btn.querySelector('span:last-child').textContent = 'Generating...';
+      try {
+        const res = await fetch('/api/teacher/live-tests/generate-questions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            note_id: document.getElementById('eb-note').value || null,
+            note_text: '',
+            topics,
+            question_count: Number(document.getElementById('eb-qcount').value || 5),
+            difficulty: document.getElementById('eb-diff').value,
+            question_mix: document.getElementById('eb-mix').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return window.NX.toast(data.error || 'Could not generate questions.', 'error');
+        EB_QUESTIONS = data.questions || [];
+        renderBuilderQuestions();
+      } finally {
+        btn.disabled = false; btn.querySelector('span:last-child').textContent = 'Generate with AI';
+      }
+    }
+
+    async function publishBuiltTest() {
+      const subjectId = document.getElementById('eb-subject').value;
+      const title = document.getElementById('eb-title').value.trim();
+      const topics = document.getElementById('eb-topics').value.trim();
+      if (!subjectId) return window.NX.toast('Create/select a subject first.', 'warning');
+      if (!title || !topics) return window.NX.toast('Assessment title and topics are required.', 'warning');
+      if (!EB_QUESTIONS.length) return window.NX.toast('Add or generate at least one question first.', 'warning');
+
+      const btn = document.getElementById('eb-publish-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/teacher/live-tests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject_id: subjectId,
+            note_id: document.getElementById('eb-note').value || null,
+            title,
+            topics,
+            scheduled_start: new Date(document.getElementById('eb-start').value).toISOString(),
+            scheduled_end: new Date(document.getElementById('eb-end').value).toISOString(),
+            duration_minutes: Number(document.getElementById('eb-dur').value || 45),
+            questions: EB_QUESTIONS,
+            show_mcq_correct_answers: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return window.NX.toast(data.error || 'Could not schedule live test.', 'error');
+        document.getElementById('builder-publish-text').textContent = `Live test "${title}" scheduled${data.telegram_alert?.sent ? ' and Telegram alert sent!' : '!'}`;
+        document.getElementById('builder-publish-banner').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const now = new Date(Date.now() + 10 * 60000);
+      const end = new Date(Date.now() + 2 * 3600000);
+      const toLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('eb-start').value = toLocal(now);
+      document.getElementById('eb-end').value = toLocal(end);
+
+      const res = await fetch('/api/teacher/dashboard');
+      if (res.status === 401) { location.href = '/teacher/auth'; return; }
+      const data = await res.json();
+      EB_SUBJECTS = data.subjects || [];
+      EB_NOTES = data.notes || [];
+      document.getElementById('eb-subject').innerHTML = EB_SUBJECTS.length
+        ? EB_SUBJECTS.map((s) => `<option value="${window.NX.esc(s.subject_id)}">${window.NX.esc(s.name)} (${window.NX.esc(s.subject_code)})</option>`).join('')
+        : '<option value="">No subjects yet</option>';
+      document.getElementById('eb-note').innerHTML = '<option value="">Standalone / External Context</option>' +
+        EB_NOTES.map((n) => `<option value="${window.NX.esc(n.id)}">${window.NX.esc(n.title)}</option>`).join('');
+      updateBuilderBadge();
+    });
+  </script>
+</body>
+</html>

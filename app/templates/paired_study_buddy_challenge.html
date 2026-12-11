@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Paired Study Buddy Challenge — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  <!-- Contextual Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/student?tab=buddies" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Student Space</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span id="challenge-subj-badge" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">STUDY DUEL</span>
+          <span class="hidden sm:inline font-headline text-headline-sm text-light-on-surface truncate">Paired Study Buddy Challenge</span>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-mono text-mono-md tabular-nums shrink-0">
+        <span class="material-symbols-outlined text-body-md text-light-inverse-primary" aria-hidden="true">timer</span>
+        <span id="duel-timer">05:00</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg md:gap-gutter-xl">
+
+    <!-- Subject & Partner Selector Bar -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-md border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-0">
+        <label for="challenge-subject-select" class="sr-only">Select subject</label>
+        <select id="challenge-subject-select" onchange="loadChallengePeers()" class="rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-2 font-body text-body-md text-light-on-surface min-w-48">
+          <option value="">Loading enrolled subjects...</option>
+        </select>
+        <select id="challenge-partner-select" onchange="updatePartnerCard()" class="rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-2 font-body text-body-md text-light-on-surface min-w-44">
+          <option value="Study Partner">Study Partner</option>
+        </select>
+      </div>
+      <button id="gen-ai-duel-btn" type="button" onclick="generateAiCollaborativeProblem()" class="px-gutter-lg py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg hover:opacity-90 transition-opacity">
+        Generate AI Paired Problem
+      </button>
+    </section>
+
+    <!-- 1v1 Live Scoreboard -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md md:gap-gutter-lg">
+      <article class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-secondary flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <span class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-light-primary text-light-on-primary font-headline text-headline-sm flex items-center justify-center shrink-0">
+            {{ (student.name or 'Y')[:1] | upper }}
+          </span>
+          <div class="min-w-0">
+            <span class="font-mono text-mono-sm text-light-secondary">YOU · ACTIVE</span>
+            <h2 class="font-headline text-headline-sm text-light-on-surface truncate">{{ student.name }}</h2>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <p id="my-score" class="font-headline text-display-md-mobile text-light-on-surface tabular-nums">0</p>
+          <span id="my-correct" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0 / 5 Rounds</span>
+        </div>
+      </article>
+
+      <article class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <span id="partner-initials" class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-light-secondary-container text-light-on-secondary-container font-headline text-headline-sm flex items-center justify-center shrink-0">SP</span>
+          <div class="min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">STUDY MATCH</span>
+            <h2 id="partner-name" class="font-headline text-headline-sm text-light-on-surface truncate">Classmate Partner</h2>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <p id="partner-score" class="font-headline text-display-md-mobile text-light-on-surface tabular-nums">0</p>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Synced Peer</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- AI Generated Collaborative Scenario Output -->
+    <section id="ai-collab-card" class="hidden bg-light-surface-container-low rounded-2xl p-gutter-lg border border-light-outline-variant flex-col gap-gutter-sm">
+      <span class="font-mono text-mono-sm text-light-secondary uppercase">AI COLLABORATIVE SCENARIO</span>
+      <div id="ai-collab-body"></div>
+    </section>
+
+    <!-- Active Round MCQ Challenge -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+        <span id="round-meta" class="font-mono text-mono-sm text-light-secondary">ROUND 01 OF 05 · CONCEPT CHECK</span>
+        <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">+100 pts</span>
+      </div>
+
+      <h1 id="round-question" class="font-headline text-headline-md text-light-on-surface text-balance">
+        Which operation in the time domain corresponds to multiplying two spectra in the frequency domain?
+      </h1>
+
+      <div id="round-options" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>
+
+      <div id="round-feedback" class="hidden rounded-xl p-gutter-md font-body text-body-md"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+        <button id="hint-btn" type="button" onclick="sendDuelHint()" class="px-gutter-lg py-2.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-lg hover:bg-light-surface-container">
+          Send Hint
+        </button>
+        <button id="lock-btn" type="button" onclick="lockDuelAnswer()" class="px-gutter-xl py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+          Lock Answer
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DUEL_ROUNDS = [
+      {
+        q: 'Which operation in the time domain corresponds to multiplying two spectra in the frequency domain?',
+        opts: ['A. Linear convolution', 'B. Pointwise addition', 'C. Time-reversal scaling', 'D. Phase differentiation'],
+        ans: 0,
+        hint: 'Think of the Convolution Theorem for Fourier transforms.'
+      },
+      {
+        q: 'What is the minimum Nyquist sampling rate required for a biomedical signal with max frequency 150 Hz?',
+        opts: ['A. 150 Hz', 'B. 300 Hz', 'C. 75 Hz', 'D. 600 Hz'],
+        ans: 1,
+        hint: 'Nyquist rate requires fs >= 2 * f_max.'
+      },
+      {
+        q: 'Why is an analog low-pass filter placed before the ADC in an ECG acquisition chain?',
+        opts: ['A. Amplify DC offset', 'B. Increase quantization noise', 'C. Prevent high-frequency aliasing', 'D. Replace the ground lead'],
+        ans: 2,
+        hint: 'It attenuates frequencies above half the sampling rate before digitization.'
+      },
+      {
+        q: 'Which filter type is guaranteed to have a linear phase response with symmetric impulse coefficients?',
+        opts: ['A. Butterworth IIR', 'B. Chebyshev IIR', 'C. Elliptic IIR', 'D. Symmetric FIR'],
+        ans: 3,
+        hint: 'Finite Impulse Response filters with symmetric taps maintain constant group delay.'
+      },
+      {
+        q: 'In an active recall study session, which technique improves long-term retention most effectively?',
+        opts: ['A. Passive rereading', 'B. Spaced retrieval practice', 'C. Highlighting every line', 'D. Cramming before midnight'],
+        ans: 1,
+        hint: 'Testing yourself over spaced intervals strengthens recall pathways.'
+      }
+    ];
+
+    let duelIdx = 0;
+    let selectedOpt = 0;
+    let myScore = 0;
+    let partnerScore = 0;
+    let correctCount = 0;
+    let secondsLeft = 300;
+    let subjectsData = [];
+
+    function renderDuelRound() {
+      const r = DUEL_ROUNDS[duelIdx];
+      document.getElementById('round-meta').textContent = `ROUND 0${duelIdx + 1} OF 0${DUEL_ROUNDS.length} · COLLABORATIVE CHECK`;
+      document.getElementById('round-question').textContent = r.q;
+      document.getElementById('round-feedback').classList.add('hidden');
+      const box = document.getElementById('round-options');
+      box.innerHTML = r.opts.map((opt, idx) => `
+        <button type="button" onclick="selectDuelOpt(${idx})" class="duel-opt text-left p-gutter-md rounded-xl border ${idx === selectedOpt ? 'border-light-secondary bg-light-secondary-container' : 'border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low'} font-body text-body-lg text-light-on-surface transition-colors">
+          ${window.NX.esc(opt)}
+        </button>
+      `).join('');
+    }
+
+    function selectDuelOpt(idx) {
+      selectedOpt = idx;
+      document.querySelectorAll('.duel-opt').forEach((el, i) => {
+        const active = i === idx;
+        el.classList.toggle('border-light-secondary', active);
+        el.classList.toggle('bg-light-secondary-container', active);
+        el.classList.toggle('border-light-outline-variant', !active);
+        el.classList.toggle('bg-light-surface', !active);
+      });
+    }
+
+    function sendDuelHint() {
+      const r = DUEL_ROUNDS[duelIdx];
+      const fb = document.getElementById('round-feedback');
+      fb.className = 'rounded-xl p-gutter-md font-body text-body-md bg-light-secondary-container text-light-on-secondary-container';
+      fb.textContent = 'Shared Hint: ' + r.hint;
+      fb.classList.remove('hidden');
+    }
+
+    function lockDuelAnswer() {
+      const r = DUEL_ROUNDS[duelIdx];
+      const fb = document.getElementById('round-feedback');
+      if (selectedOpt === r.ans) {
+        myScore += 100;
+        correctCount += 1;
+        fb.className = 'rounded-xl p-gutter-md font-body text-body-md bg-success-container text-on-success-container';
+        fb.textContent = 'Correct! +100 pts awarded.';
+      } else {
+        fb.className = 'rounded-xl p-gutter-md font-body text-body-md bg-warning-container text-on-warning-container';
+        fb.textContent = `Not quite — correct choice was ${r.opts[r.ans]}.`;
+      }
+      partnerScore += (duelIdx % 2 === 0 ? 100 : 80);
+      fb.classList.remove('hidden');
+      document.getElementById('my-score').textContent = String(myScore);
+      document.getElementById('partner-score').textContent = String(partnerScore);
+      document.getElementById('my-correct').textContent = `${correctCount} / ${DUEL_ROUNDS.length} Correct`;
+
+      if (duelIdx < DUEL_ROUNDS.length - 1) {
+        duelIdx += 1;
+        selectedOpt = 0;
+        setTimeout(renderDuelRound, 900);
+      } else {
+        document.getElementById('lock-btn').textContent = 'Challenge Complete';
+        document.getElementById('lock-btn').disabled = true;
+      }
+    }
+
+    function updatePartnerCard() {
+      const name = document.getElementById('challenge-partner-select').value || 'Classmate Partner';
+      document.getElementById('partner-name').textContent = name;
+      const parts = name.trim().split(/\s+/);
+      const init = parts.map((p) => p[0] || '').join('').slice(0, 2).toUpperCase() || 'SP';
+      document.getElementById('partner-initials').textContent = init;
+    }
+
+    async function loadChallengePeers() {
+      const sel = document.getElementById('challenge-subject-select');
+      const sid = sel.value;
+      const subj = subjectsData.find((s) => String(s.subject_id) === String(sid));
+      if (subj) document.getElementById('challenge-subj-badge').textContent = subj.subject_code || 'COURSE';
+      if (!sid) return;
+      try {
+        const res = await fetch(`/api/student/study-buddies/${encodeURIComponent(sid)}`);
+        const data = await res.json();
+        const pSel = document.getElementById('challenge-partner-select');
+        const peers = data.peers || [];
+        if (peers.length > 0) {
+          pSel.innerHTML = peers.map((p) => `<option value="${window.NX.esc(p.name)}">${window.NX.esc(p.name)}</option>`).join('');
+        } else {
+          pSel.innerHTML = '<option value="Study Bot Peer">Study Bot Peer</option>';
+        }
+        updatePartnerCard();
+      } catch (_) {}
+    }
+
+    async function generateAiCollaborativeProblem() {
+      const sel = document.getElementById('challenge-subject-select');
+      const sid = sel.value;
+      if (!sid) return window.NX.toast('Enroll in a subject first.', 'warning');
+      const sname = sel.options[sel.selectedIndex]?.textContent || 'Course';
+      const btn = document.getElementById('gen-ai-duel-btn');
+      btn.disabled = true; btn.textContent = 'Generating...';
+      try {
+        const res = await fetch(`/api/student/study-buddies/${encodeURIComponent(sid)}/challenge`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject_name: sname }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return window.NX.toast(data.error || 'Could not generate challenge.', 'error');
+        const card = document.getElementById('ai-collab-card');
+        card.classList.remove('hidden'); card.classList.add('flex');
+        document.getElementById('ai-collab-body').innerHTML = window.NX.renderMarkdown(data.challenge);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Generate AI Paired Problem';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderDuelRound();
+      setInterval(() => {
+        if (secondsLeft <= 0) return;
+        secondsLeft -= 1;
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const s = String(secondsLeft % 60).padStart(2, '0');
+        document.getElementById('duel-timer').textContent = `${m}:${s}`;
+      }, 1000);
+
+      try {
+        const res = await fetch('/api/student/dashboard');
+        if (res.ok) {
+          const data = await res.json();
+          subjectsData = data.subjects || [];
+          const sel = document.getElementById('challenge-subject-select');
+          if (subjectsData.length) {
+            const urlSid = new URLSearchParams(location.search).get('subject_id');
+            sel.innerHTML = subjectsData.map((s) =>
+              `<option value="${window.NX.esc(s.subject_id)}" ${String(s.subject_id) === String(urlSid) ? 'selected' : ''}>${window.NX.esc(s.name)} (${window.NX.esc(s.subject_code)})</option>`
+            ).join('');
+            await loadChallengePeers();
+          } else {
+            sel.innerHTML = '<option value="">No enrolled subjects yet</option>';
+          }
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

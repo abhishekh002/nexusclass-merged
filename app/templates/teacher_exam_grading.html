@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Exam Grading &amp; Results — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  <!-- Contextual Teacher Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/teacher?tab=livetests" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Teacher Space</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span id="gr-subj-pill" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">GRADING</span>
+          <span id="gr-title-pill" class="hidden sm:inline font-headline text-headline-sm text-light-on-surface truncate">Live Test Grading &amp; Results</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a id="gr-csv-link" href="#" class="hidden sm:inline-flex px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container">
+          Export CSV
+        </a>
+        <button id="gr-publish-btn" type="button" onclick="publishGradingResults()" class="px-gutter-md md:px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-lg hover:bg-light-primary-container">
+          Publish &amp; Notify Telegram
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg md:gap-gutter-xl">
+
+    <div id="publish-banner" role="status" class="hidden rounded-xl bg-success-container text-on-success-container p-gutter-md font-body text-body-md flex items-center justify-between gap-3">
+      <span id="publish-banner-text">Grades published to students and Telegram summary queued.</span>
+      <button type="button" onclick="document.getElementById('publish-banner').classList.add('hidden')" class="font-body text-label-lg underline shrink-0">Dismiss</button>
+    </div>
+
+    <!-- Test Picker Bar -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-md border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <label class="flex items-center gap-gutter-sm flex-1 min-w-60">
+        <span class="font-mono text-mono-sm text-light-secondary uppercase shrink-0">Live Test</span>
+        <select id="gr-test-select" onchange="loadTestAttempts(this.value)" class="flex-1 rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-2 font-body text-body-md"></select>
+      </label>
+      <button type="button" onclick="runAiGrading()" class="px-gutter-lg py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg hover:opacity-90">
+        Run Gemini Theory Grading
+      </button>
+    </section>
+
+    <!-- 4 Summary Metrics -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md md:gap-gutter-lg items-stretch">
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Submissions</span>
+        <p id="gr-sub-count" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">0</p>
+        <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full w-fit">Recorded attempts</span>
+      </article>
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Cohort Average</span>
+        <p id="gr-avg-score" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">—</p>
+        <span class="font-body text-body-md text-light-on-surface-variant">MCQ + AI Theory total</span>
+      </article>
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">3-Strike Integrity</span>
+        <p id="gr-clean-count" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">0 Clean</p>
+        <span id="gr-flag-badge" class="font-mono text-mono-sm text-on-warning-container bg-warning-container px-2.5 py-0.5 rounded-full w-fit">0 flagged</span>
+      </article>
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">AI Theory Grading</span>
+        <p id="gr-ai-status" class="font-headline text-headline-lg text-light-on-surface">Ready</p>
+        <span class="font-body text-body-md text-light-on-surface-variant">Ready for faculty sign-off</span>
+      </article>
+    </section>
+
+    <!-- Two-Column Grading Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left Student Submission & Strike Log -->
+      <section class="lg:col-span-7 bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-md text-light-on-surface">Student Results &amp; Proctor Log</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Select a student to inspect AI-graded answers and strike events.</p>
+          </div>
+          <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container">
+            <button type="button" onclick="filterGradingRows('all', this)" class="filter-pill px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm">All</button>
+            <button type="button" onclick="filterGradingRows('flagged', this)" class="filter-pill px-3 py-1 rounded-full text-light-on-surface-variant font-body text-label-sm">Flagged</button>
+          </div>
+        </div>
+
+        <div id="gr-rows-list" class="divide-y divide-light-outline-variant/50">
+          <p class="py-4 font-body text-body-md text-light-on-surface-variant">Loading student attempts...</p>
+        </div>
+      </section>
+
+      <!-- Right AI Theory Rubric & Sign-Off Panel -->
+      <aside class="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-on-surface-variant/30 flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-inverse-primary">AI RUBRIC REVIEW</span>
+          <span id="review-score" class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-success text-on-success tabular-nums">—</span>
+        </div>
+
+        <div>
+          <h2 id="review-student" class="font-headline text-headline-md text-light-inverse-on-surface">Select a student</h2>
+          <p id="review-proctor" class="font-mono text-mono-sm text-light-inverse-on-surface/75 mt-1">Inspecting submission integrity &amp; theory grading</p>
+        </div>
+
+        <div id="review-questions-box" class="flex flex-col gap-gutter-sm max-h-80 overflow-y-auto">
+          <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md">
+            <p class="font-body text-body-md text-light-inverse-on-surface/85">Select any attempt on the left to inspect answers, adjust marks, and approve scores.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="publishGradingResults()" class="flex-1 py-2.5 rounded-full bg-light-surface text-light-primary font-body text-label-lg hover:bg-light-surface-container">Approve &amp; Publish</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const INITIAL_TEST_ID = {{ (test_id or '') | tojson }};
+    let GR_TEST = null;
+    let GR_ATTEMPTS = [];
+    let GR_ACTIVE_ID = INITIAL_TEST_ID;
+
+    function filterGradingRows(mode, btn) {
+      document.querySelectorAll('.filter-pill').forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle('bg-light-primary', active);
+        el.classList.toggle('text-light-on-primary', active);
+        el.classList.toggle('text-light-on-surface-variant', !active);
+      });
+      document.querySelectorAll('.sub-row').forEach((row) => {
+        const show = mode === 'all' || row.getAttribute('data-flagged') === 'true';
+        row.classList.toggle('hidden', !show);
+      });
+    }
+
+    function inspectAttempt(idx) {
+      const a = GR_ATTEMPTS[idx];
+      if (!a || !GR_TEST) return;
+      document.getElementById('review-student').textContent = a.student_name || 'Student';
+      document.getElementById('review-score').textContent = a.score !== null && a.score !== undefined ? `${a.score}%` : (a.status || 'Submitted');
+      document.getElementById('review-proctor').textContent = `${a.registration_number || ''} · ${a.cancel_reason || 'Proctor Verified'}`;
+
+      const box = document.getElementById('review-questions-box');
+      box.innerHTML = (GR_TEST.questions || []).map((q, qIdx) => {
+        const ev = (a.ai_evaluations || []).find((e) => e.question_index === qIdx) || {};
+        const fm = (a.final_marks || [])[qIdx] || ev;
+        const ans = (a.answers || [])[qIdx]?.answer;
+        const maxM = q.type === 'theory' ? (q.max_marks || 5) : (q.marks || 1);
+        return `
+          <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-inverse-primary">Q${qIdx + 1} · ${(q.type || 'mcq').toUpperCase()} · MAX ${maxM}</span>
+            <p class="font-body text-body-md text-light-inverse-on-surface/90">${window.NX.esc(q.question)}</p>
+            <p class="font-mono text-mono-sm text-light-inverse-on-surface/75">Ans: ${window.NX.esc(q.type === 'mcq' ? (q.options?.[ans] ?? 'Blank') : (ans || 'Blank'))}</p>
+            <div class="flex gap-2 mt-1">
+              <input id="gr-m-${idx}-${qIdx}" type="number" step="0.5" max="${maxM}" value="${fm.marks_awarded ?? 0}" class="w-20 rounded-md border border-light-on-surface-variant/50 bg-light-inverse-surface text-light-inverse-on-surface px-2 py-1 font-mono text-mono-sm">
+              <input id="gr-f-${idx}-${qIdx}" type="text" value="${window.NX.esc(fm.feedback || '')}" placeholder="Feedback" class="flex-1 rounded-md border border-light-on-surface-variant/50 bg-light-inverse-surface text-light-inverse-on-surface px-2 py-1 text-body-sm">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadTestAttempts(testId) {
+      if (!testId) return;
+      GR_ACTIVE_ID = testId;
+      document.getElementById('gr-csv-link').href = `/api/teacher/live-tests/${encodeURIComponent(testId)}/export.csv`;
+      const res = await fetch(`/api/teacher/live-tests/${encodeURIComponent(testId)}/attempts`);
+      const data = await res.json();
+      if (!data.ok) return window.NX.toast(data.error || 'Could not load attempts.', 'error');
+      GR_TEST = data.test;
+      GR_ATTEMPTS = data.attempts || [];
+      document.getElementById('gr-title-pill').textContent = `${GR_TEST.title} · Grading`;
+      document.getElementById('gr-sub-count').textContent = `${GR_ATTEMPTS.length}`;
+
+      const scores = GR_ATTEMPTS.map((a) => a.score).filter((s) => typeof s === 'number');
+      document.getElementById('gr-avg-score').textContent = scores.length ? `${(scores.reduce((p, c) => p + c, 0) / scores.length).toFixed(1)}%` : 'Pending';
+      const flagged = GR_ATTEMPTS.filter((a) => Boolean(a.cancel_reason)).length;
+      document.getElementById('gr-clean-count').textContent = `${GR_ATTEMPTS.length - flagged} Clean`;
+      document.getElementById('gr-flag-badge').textContent = `${flagged} flagged`;
+
+      const list = document.getElementById('gr-rows-list');
+      if (!GR_ATTEMPTS.length) {
+        list.innerHTML = '<p class="py-4 font-body text-body-md text-light-on-surface-variant">No student attempts submitted for this test yet.</p>';
+        return;
+      }
+      list.innerHTML = GR_ATTEMPTS.map((a, idx) => {
+        const isFlagged = Boolean(a.cancel_reason);
+        return `
+          <div class="sub-row py-3 flex flex-wrap items-center justify-between gap-gutter-md" data-flagged="${isFlagged}">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-10 h-10 rounded-full ${isFlagged ? 'bg-warning-container text-on-warning-container' : 'bg-light-secondary-container text-light-on-secondary-container'} font-mono text-mono-sm flex items-center justify-center shrink-0">
+                ${window.NX.esc((a.student_name || 'S').slice(0, 2).toUpperCase())}
+              </span>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface">${window.NX.esc(a.student_name || 'Student')}</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${window.NX.esc(a.registration_number || '')} · ${window.NX.esc(a.cancel_reason || a.status)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-mono text-mono-md px-2.5 py-1 rounded-full ${isFlagged ? 'bg-warning-container text-on-warning-container' : 'bg-success-container text-on-success-container'} tabular-nums">
+                ${a.score !== null && a.score !== undefined ? a.score + '%' : a.grading_status}
+              </span>
+              <button type="button" onclick="inspectAttempt(${idx})" class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">Inspect</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      inspectAttempt(0);
+    }
+
+    async function runAiGrading() {
+      if (!GR_ACTIVE_ID) return;
+      window.NX.toast('Running Gemini theory grader...', 'info');
+      const res = await fetch(`/api/teacher/live-tests/${encodeURIComponent(GR_ACTIVE_ID)}/grade-ai`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return window.NX.toast(data.error || 'AI grading failed.', 'error');
+      window.NX.toast(`AI graded ${data.graded_questions} theory answer(s).`, 'success');
+      loadTestAttempts(GR_ACTIVE_ID);
+    }
+
+    async function publishGradingResults() {
+      if (!GR_ACTIVE_ID || !GR_TEST) return;
+      const final_marks_by_attempt = {};
+      GR_ATTEMPTS.forEach((a, aIdx) => {
+        if (a.status !== 'submitted') return;
+        final_marks_by_attempt[String(a.id)] = (GR_TEST.questions || []).map((q, qIdx) => ({
+          marks_awarded: Number(document.getElementById(`gr-m-${aIdx}-${qIdx}`)?.value ?? (a.final_marks?.[qIdx]?.marks_awarded || 0)),
+          feedback: document.getElementById(`gr-f-${aIdx}-${qIdx}`)?.value || '',
+        }));
+      });
+      const res = await fetch(`/api/teacher/live-tests/${encodeURIComponent(GR_ACTIVE_ID)}/publish-results`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ final_marks_by_attempt, show_mcq_correct_answers: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return window.NX.toast(data.error || 'Could not publish results.', 'error');
+      document.getElementById('publish-banner').classList.remove('hidden');
+      loadTestAttempts(GR_ACTIVE_ID);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const res = await fetch('/api/teacher/dashboard');
+      if (res.status === 401) { location.href = '/teacher/auth'; return; }
+      const data = await res.json();
+      const tests = data.live_tests || [];
+      const sel = document.getElementById('gr-test-select');
+      if (!tests.length) {
+        sel.innerHTML = '<option value="">No live tests published yet</option>';
+        document.getElementById('gr-rows-list').innerHTML = '<p class="py-4 font-body text-body-md text-light-on-surface-variant">Create a live test in Exam Builder first.</p>';
+        return;
+      }
+      sel.innerHTML = tests.map((t) =>
+        `<option value="${window.NX.esc(t.id)}" ${String(t.id) === String(INITIAL_TEST_ID) ? 'selected' : ''}>${window.NX.esc(t.title)} (${window.NX.esc(t.start_local || '')})</option>`
+      ).join('');
+      const targetId = INITIAL_TEST_ID || tests[0].id;
+      loadTestAttempts(targetId);
+    });
+  </script>
+</body>
+</html>

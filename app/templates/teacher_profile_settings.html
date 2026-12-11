@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Faculty Profile &amp; Settings — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  <!-- Contextual Teacher Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/teacher" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Teacher Space</span>
+        </a>
+        <span class="font-headline text-headline-sm text-light-on-surface truncate">Faculty Profile &amp; Settings</span>
+      </div>
+
+      <button type="button" onclick="saveTeacherSettings()" class="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container shrink-0">
+        Save Settings
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg md:gap-gutter-xl">
+
+    <div id="t-settings-saved" role="status" class="hidden rounded-xl bg-success-container text-on-success-container p-gutter-md font-body text-body-md flex items-center justify-between gap-3">
+      <span>Faculty preferences and Telegram bot settings updated.</span>
+      <button type="button" onclick="document.getElementById('t-settings-saved').classList.add('hidden')" class="font-body text-label-lg underline shrink-0">Dismiss</button>
+    </div>
+
+    <!-- Faculty Identity Block -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="w-16 h-16 rounded-full bg-light-primary text-light-on-primary font-headline text-headline-md flex items-center justify-center shrink-0">
+          {{ (teacher.name or teacher.username or 'T')[:1] | upper }}
+        </span>
+        <div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md md:text-headline-lg text-light-on-surface">{{ teacher.name or teacher.username }}</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">Faculty Lead</span>
+          </div>
+          <p class="font-mono text-mono-sm md:text-mono-md text-light-on-surface-variant">@{{ teacher.username }} · {{ teacher.email }}</p>
+        </div>
+      </div>
+      <span id="t-settings-students-badge" class="font-mono text-mono-sm px-3 py-1 rounded-full bg-success-container text-on-success-container tabular-nums">Loading roster...</span>
+    </section>
+
+    <!-- Telegram Bot & Broadcast Automation -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Telegram Bot &amp; Broadcasts</h2>
+        <button type="button" onclick="window.openTelegramConfigModal()" class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">Open Telegram Setup</button>
+      </div>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Connected Bot Handle</span>
+        <input id="t-bot-handle" type="text" value="@nexusclass_alerts_bot" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+      </label>
+      <div class="divide-y divide-light-outline-variant/50">
+        <div class="py-3 flex items-center justify-between gap-gutter-md">
+          <span class="font-body text-body-md text-light-on-surface">Auto-notify students when ExamSpace opens</span>
+          <button type="button" onclick="toggleTeacherPref(this)" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">ON</button>
+        </div>
+        <div class="py-3 flex items-center justify-between gap-gutter-md">
+          <span class="font-body text-body-md text-light-on-surface">Send low-attendance digest after roll call</span>
+          <button type="button" onclick="toggleTeacherPref(this)" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blackboard AI & ExamSpace Defaults -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-light-on-surface">AI Vision &amp; Proctoring Defaults</h2>
+      <div class="divide-y divide-light-outline-variant/50">
+        <div class="py-3 flex items-center justify-between gap-gutter-md">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">Auto-publish Blackboard Notes</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Push converted Markdown notes to the active subject right after review.</p>
+          </div>
+          <button type="button" onclick="toggleTeacherPref(this)" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">ON</button>
+        </div>
+        <div class="py-3 flex items-center justify-between gap-gutter-md">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">Default 3-Strike Fullscreen Guard</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Enable 3-strike violation logging for all newly created ExamSpace tests.</p>
+          </div>
+          <button type="button" onclick="toggleTeacherPref(this)" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destructive / Sign-out Actions Isolated at Bottom -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-error/30 flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h2 class="font-title text-title-md text-light-error">Sign Out of Faculty Console</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">End your active Teacher Space session on this device.</p>
+      </div>
+      <button type="button" onclick="fetch('/api/auth/logout', {method:'POST'}).then(()=>location.href='/')" class="px-gutter-lg py-2 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-lg">Sign Out</button>
+    </section>
+  </main>
+
+  <script>
+    function toggleTeacherPref(btn) {
+      const next = btn.textContent.trim() === 'ON' ? 'OFF' : 'ON';
+      btn.textContent = next;
+      btn.classList.toggle('bg-light-primary', next === 'ON');
+      btn.classList.toggle('text-light-on-primary', next === 'ON');
+      btn.classList.toggle('bg-light-surface-container', next === 'OFF');
+      btn.classList.toggle('text-light-on-surface-variant', next === 'OFF');
+    }
+    function saveTeacherSettings() {
+      localStorage.setItem('nx:teacher_bot_handle', document.getElementById('t-bot-handle').value.trim());
+      document.getElementById('t-settings-saved').classList.remove('hidden');
+      if (window.NX) window.NX.toast('Faculty preferences saved.', 'success');
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+      const saved = localStorage.getItem('nx:teacher_bot_handle');
+      if (saved) document.getElementById('t-bot-handle').value = saved;
+      try {
+        const res = await fetch('/api/teacher/dashboard');
+        if (res.ok) {
+          const data = await res.json();
+          const total = (data.subjects || []).reduce((acc, s) => acc + (s.total_students || 0), 0);
+          document.getElementById('t-settings-students-badge').textContent = `${total} Enrolled Student${total === 1 ? '' : 's'}`;
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

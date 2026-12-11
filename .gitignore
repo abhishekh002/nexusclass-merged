@@ -1,0 +1,17 @@
+.secrets/secrets.toml
+.secrets/.telegram_state.json
+.secrets/.sessions.json
+.telegram_state.json
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+.secrets/sessions.sqlite3*
+.streamlit/
+data/chunked-docs.json
+data/episode-mapping.json
+
+.local-db-check/

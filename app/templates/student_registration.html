@@ -1,0 +1,50 @@
+{% extends "_registration_shell.html" %}
+{% set is_login = false %}
+{% set role_label = "Student" %}
+{% set other_role = "teacher" %}
+{% set space_label = "STUDENT ENROLLMENT" %}
+{% set page_heading = "Create Student Account" %}
+{% set sign_in_url = student_login_url %}
+{% set right_eyebrow = "WHAT HAPPENS NEXT" %}
+{% set hero_title = "Verified once, ready everywhere." %}
+{% set hero_description = "Your Face ID and optional voiceprint unlock instant classroom roll call, GPA forecasting, and fullscreen ExamSpace pre-flight checks." %}
+{% set hero_image = "auth-biometrics.png" %}
+{% set form_description = "Enter your registration number and add a Face ID photo to create your account." %}
+{% set features = [
+  "Join Code Preserved: Your class code is automatically added to Student Space.",
+  "Biometric Privacy: Embeddings are encrypted and scoped strictly to your enrolled courses.",
+  "Optional Voiceprint: Record once for hands-free voice attendance roll call."
+] %}
+
+{% block dependencies %}
+<link rel="stylesheet" href="/static/css/student_identity.css?v=3">
+<script src="/static/js/nx_utils.js?v=7" defer></script>
+<script src="/static/js/student_auth.js" defer></script>
+{% endblock %}
+
+{% block form %}
+<div id="student-auth-alert" class="registration-message" role="alert" tabindex="-1" hidden></div>
+<form id="student-auth-form" class="registration-form" action="/api/auth/student/register" method="post" enctype="multipart/form-data">
+  <div class="registration-row">
+    <label>Full Name
+      <input name="name" type="text" autocomplete="name" placeholder="Aarav Mehta" required>
+    </label>
+    <label>Registration Number
+      <input name="registration_number" type="text" autocomplete="off" placeholder="NX-2026-0418" required>
+    </label>
+  </div>
+  {% set capture_voice = true %}
+  {% include "_student_identity.html" %}
+  <label>Subject Join Code <span class="registration-optional">(optional)</span>
+    <input name="join_code" type="text" value="{{ join_code }}" placeholder="CS-402-NX">
+  </label>
+  <button class="registration-submit" type="submit">
+    <span>Complete Student Registration</span><span aria-hidden="true">→</span>
+  </button>
+</form>
+{% endblock %}
+
+{% block footer_links %}
+<span>Already enrolled? <a class="reg-primary-link" href="{{ sign_in_url }}">Sign in to Student Space</a></span>
+<a href="/teacher/auth?mode=register">Register as Teacher →</a>
+{% endblock %}

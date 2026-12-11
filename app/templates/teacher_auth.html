@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Sign In — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col studio-grid-bg antialiased">
+  <!-- Minimal Auth Portal Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <a href="/" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md px-1">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+        </span>
+        <span class="font-headline text-headline-sm tracking-tight text-light-on-surface">NEXUSCLASS <span class="text-light-on-surface-variant font-body text-label-sm">AI</span></span>
+      </a>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="/teacher/auth?mode=register" class="hidden sm:inline-flex px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">Create Account</a>
+        <a href="/" class="px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+
+    <!-- Left Sign-In Form -->
+    <section class="lg:col-span-7 bg-light-surface-container-lowest rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+        <div>
+          <span id="login-eyebrow" class="font-mono text-mono-sm text-light-secondary">FACULTY PORTAL</span>
+          <h1 id="teacher-auth-heading" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1">Sign in to Teacher Space</h1>
+        </div>
+
+        <div role="tablist" aria-label="Account role" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+          <a href="/student/auth" role="tab" aria-selected="false" class="px-gutter-md py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm transition-colors duration-state-change">Student</a>
+          <a href="/teacher/auth" role="tab" aria-selected="true" class="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm transition-colors duration-state-change">Teacher</a>
+        </div>
+      </div>
+
+      <p id="teacher-auth-subtitle" class="font-body text-body-md text-light-on-surface-variant -mt-2">
+        Access your subjects, panoramic attendance, digitized notes, and live test controls.
+      </p>
+
+      <!-- Mode Switcher (Register / Sign in / Reset) -->
+      <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <a href="/teacher/auth?mode=register" class="py-2 rounded-full font-body text-label-sm md:text-label-md transition-colors duration-state-change text-center text-light-on-surface-variant hover:text-light-on-surface">
+          Register
+        </a>
+        <button id="auth-tab-login" type="button" onclick="switchTeacherAuth('login')" class="py-2 rounded-full font-body text-label-sm md:text-label-md transition-colors duration-state-change">
+          Sign in
+        </button>
+        <button id="auth-tab-reset" type="button" onclick="switchTeacherAuth('reset')" class="py-2 rounded-full font-body text-label-sm md:text-label-md transition-colors duration-state-change">
+          Reset
+        </button>
+      </div>
+
+      <div id="teacher-auth-alert" class="hidden p-gutter-md rounded-xl font-body text-body-md"></div>
+
+      <!-- Login Panel -->
+      <form id="auth-panel-login" onsubmit="handleTeacherLogin(event)" class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Institutional Email or Username</span>
+          <input id="login-email" type="text" required placeholder="elena.vance@university.edu" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="login-password" class="font-body text-label-sm text-light-on-surface-variant">Password</label>
+            <button type="button" onclick="switchTeacherAuth('reset')" class="font-body text-label-sm text-light-secondary hover:underline">Forgot password?</button>
+          </div>
+          <div class="relative flex items-center">
+            <input id="login-password" type="password" required placeholder="Enter your password" class="w-full pr-12 px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            <button type="button" onclick="togglePw('login-password', this)" aria-label="Show password" class="absolute right-3 inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="login-submit-btn" type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm py-3.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <span>Sign In to Teacher Space</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </form>
+
+      <!-- Reset Panel (3-Step OTP) -->
+      <div id="auth-panel-reset" class="hidden flex-col gap-gutter-md">
+        <div id="reset-step-1" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Registered Email</span>
+            <input id="reset-email" type="email" placeholder="elena.vance@university.edu" class="w-full px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary">
+          </label>
+          <button id="reset-send" type="button" onclick="requestResetOtp()" class="w-full inline-flex items-center justify-center gap-gutter-sm py-3.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_reset</span>
+            <span class="font-body text-label-lg">Send 6-Digit Reset Code</span>
+          </button>
+        </div>
+
+        <div id="reset-step-2" class="hidden flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-sm text-light-on-surface-variant">6-Digit Verification Code</span>
+            <input id="reset-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" class="w-full px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-mono text-mono-md">
+          </label>
+          <button id="reset-verify" type="button" onclick="verifyResetOtp()" class="w-full inline-flex items-center justify-center gap-gutter-sm py-3.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-60">
+            <span class="font-body text-label-lg">Verify Code</span>
+          </button>
+          <div class="border-t border-light-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
+            <p class="font-body text-body-sm text-light-on-surface-variant">Still waiting for the email? Check your Spam folder.</p>
+            <p id="reset-resend-countdown" class="font-mono text-mono-sm text-light-on-surface-variant"></p>
+            <button id="reset-resend" type="button" onclick="requestResetOtp(true)" disabled class="hidden self-start font-body text-label-lg text-light-primary hover:underline disabled:opacity-60">Resend code</button>
+            <button id="reset-change-email" type="button" onclick="changeResetEmail()" class="self-start font-body text-label-sm text-light-secondary hover:underline disabled:opacity-60">Use a different email</button>
+          </div>
+        </div>
+
+        <div id="reset-step-3" class="hidden flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="reset-new-pw" class="font-body text-label-sm text-light-on-surface-variant">New Password</label>
+            <div class="relative flex items-center">
+              <input id="reset-new-pw" type="password" minlength="6" placeholder="Minimum 6 characters" class="w-full px-gutter-md py-2.5 pr-12 rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md">
+              <button type="button" onclick="togglePw('reset-new-pw', this)" aria-label="Show password" class="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="reset-confirm-pw" class="font-body text-label-sm text-light-on-surface-variant">Confirm New Password</label>
+            <div class="relative flex items-center">
+              <input id="reset-confirm-pw" type="password" minlength="6" placeholder="Confirm password" class="w-full px-gutter-md py-2.5 pr-12 rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md">
+              <button type="button" onclick="togglePw('reset-confirm-pw', this)" aria-label="Show password" class="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          <button id="reset-save" type="button" onclick="completeReset()" class="w-full inline-flex items-center justify-center gap-gutter-sm py-3.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-60">
+            <span class="font-body text-label-lg">Save New Password</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+        <span>New faculty? <a href="/teacher/auth?mode=register" class="text-light-primary font-label hover:underline">Register Teacher Account</a></span>
+        <a href="/student/auth" class="text-light-secondary font-label hover:underline">Switch to Student Space →</a>
+      </div>
+    </section>
+
+    <!-- Right Obsidian Studio Access Panel -->
+    <aside class="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-on-surface-variant/30 flex flex-col gap-gutter-lg">
+      <span class="font-mono text-mono-sm text-light-inverse-primary">UNIFIED ACCESS</span>
+      <h2 class="font-headline text-display-md-mobile text-light-inverse-on-surface">One portal for every lecture and exam.</h2>
+      <p class="font-body text-body-md text-light-inverse-on-surface/80">Sign in to run panoramic roll call, convert blackboards to notes, or launch ExamSpace assessments.</p>
+
+      <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+        <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-inverse-primary" aria-hidden="true">face</span>
+          <div>
+            <p class="font-title text-title-md text-light-inverse-on-surface">Panoramic Roll Call</p>
+            <p class="font-body text-body-md text-light-inverse-on-surface/75">Match student faces or voiceprints in seconds with full review before saving.</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-inverse-primary" aria-hidden="true">auto_awesome</span>
+          <div>
+            <p class="font-title text-title-md text-light-inverse-on-surface">Synced Course Notes &amp; ExamSpace</p>
+            <p class="font-body text-body-md text-light-inverse-on-surface/75">Publish board conversions and AI-graded live tests with Telegram alerts.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    function showAlert(msg, kind = 'error') {
+      const el = document.getElementById('teacher-auth-alert');
+      el.className = 'p-gutter-md rounded-xl font-body text-body-md ' +
+        (kind === 'success' ? 'bg-success-container text-on-success-container' : 'bg-light-error-container text-light-on-error-container');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = show ? 'visibility_off' : 'visibility';
+    }
+
+    function switchTeacherAuth(mode) {
+      document.getElementById('teacher-auth-alert').classList.add('hidden');
+      const titles = {
+        login: ['Sign in to Teacher Space', 'Access your subjects, panoramic attendance, digitized notes, and live test controls.'],
+        reset: ['Reset Teacher Password', 'Verify a 6-digit code delivered to your registered email to set a new password.'],
+      };
+      const [h, s] = titles[mode] || titles.login;
+      document.getElementById('teacher-auth-heading').textContent = h;
+      document.getElementById('teacher-auth-subtitle').textContent = s;
+
+      ['login', 'reset'].forEach(function (m) {
+        const panel = document.getElementById('auth-panel-' + m);
+        const tab = document.getElementById('auth-tab-' + m);
+        if (m === mode) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          tab.className = 'py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-md transition-colors duration-state-change';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          tab.className = 'py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm md:text-label-md transition-colors duration-state-change';
+        }
+      });
+    }
+
+    async function handleTeacherLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      const fd = new FormData();
+      fd.append('email', document.getElementById('login-email').value);
+      fd.append('password', document.getElementById('login-password').value);
+      try {
+        const res = await fetch('/api/auth/teacher/login', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showAlert(data.error || 'Invalid credentials.');
+        } else {
+          window.location.href = data.redirect || '/teacher';
+        }
+      } catch (err) {
+        showAlert('Network error signing in.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    let resetIdentifier = '';
+    let resendAt = 0;
+    let resendTimer = null;
+    let resetBusy = false;
+
+    function resetStep(step) {
+      [1, 2, 3].forEach((index) => {
+        const panel = document.getElementById('reset-step-' + index);
+        panel.classList.toggle('hidden', index !== step);
+        panel.classList.toggle('flex', index === step);
+      });
+    }
+
+    function updateResetControls() {
+      const remaining = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+      const ready = Boolean(resetIdentifier) && remaining === 0;
+      const resend = document.getElementById('reset-resend');
+      const countdown = document.getElementById('reset-resend-countdown');
+      const clock = Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0');
+      countdown.textContent = remaining ? 'You can resend the code in ' + clock : '';
+      countdown.classList.toggle('hidden', remaining === 0);
+      resend.classList.toggle('hidden', !ready);
+      resend.disabled = resetBusy || !ready;
+      ['reset-send', 'reset-verify', 'reset-save', 'reset-change-email'].forEach((id) => {
+        document.getElementById(id).disabled = resetBusy;
+      });
+      if (remaining === 0 && resendTimer !== null) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+      }
+    }
+
+    function startResendCountdown(seconds) {
+      if (resendTimer !== null) clearInterval(resendTimer);
+      resendAt = Date.now() + seconds * 1000;
+      resendTimer = seconds > 0 ? setInterval(updateResetControls, 250) : null;
+      updateResetControls();
+    }
+
+    function clearResetFlow() {
+      resetIdentifier = '';
+      startResendCountdown(0);
+      ['reset-code', 'reset-new-pw', 'reset-confirm-pw'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      resetStep(1);
+    }
+
+    function changeResetEmail() {
+      if (resetBusy) return;
+      clearResetFlow();
+      document.getElementById('teacher-auth-alert').classList.add('hidden');
+      document.getElementById('reset-email').focus();
+    }
+
+    async function requestResetOtp(isResend = false) {
+      if (resetBusy || (isResend && (!resetIdentifier || Date.now() < resendAt))) return;
+      const emailInput = document.getElementById('reset-email');
+      const identifier = isResend ? resetIdentifier : emailInput.value.trim();
+      if (!identifier || (!isResend && !emailInput.checkValidity())) {
+        return showAlert('Enter your registered teacher email.');
+      }
+      const fd = new FormData();
+      fd.append('email', identifier);
+      resetBusy = true;
+      updateResetControls();
+      try {
+        const res = await fetch('/api/auth/teacher/reset/request', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.status === 429 && Number.isFinite(data.retry_after_seconds)) {
+          resetIdentifier = identifier;
+          resetStep(2);
+          startResendCountdown(data.retry_after_seconds);
+          showAlert('Check your inbox for the code already requested. You can resend it when the timer ends.');
+          document.getElementById('reset-code').focus();
+          return;
+        }
+        if (!res.ok || !data.ok) return showAlert(data.error || 'Could not send the reset code. Try again.');
+        resetIdentifier = identifier;
+        document.getElementById('reset-code').value = '';
+        resetStep(2);
+        startResendCountdown(data.resend_after_seconds);
+        showAlert(data.message + (isResend ? ' Use the code from the most recent email.' : ''), 'success');
+        document.getElementById('reset-code').focus();
+      } catch (err) {
+        showAlert('Could not reach the server. Try again when you are connected.');
+      } finally {
+        resetBusy = false;
+        updateResetControls();
+      }
+    }
+
+    async function verifyResetOtp() {
+      if (resetBusy) return;
+      const code = document.getElementById('reset-code').value.trim();
+      if (!/^\d{6}$/.test(code)) return showAlert('Enter the six-digit code from your email.');
+      const fd = new FormData();
+      fd.append('code', code);
+      resetBusy = true;
+      updateResetControls();
+      try {
+        const res = await fetch('/api/auth/teacher/reset/verify', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return showAlert(data.error || 'Invalid code.');
+        showAlert(data.message, 'success');
+        resetStep(3);
+        document.getElementById('reset-new-pw').focus();
+      } catch (err) {
+        showAlert('Could not reach the server. Try verifying the code again.');
+      } finally {
+        resetBusy = false;
+        updateResetControls();
+      }
+    }
+
+    async function completeReset() {
+      if (resetBusy) return;
+      const fd = new FormData();
+      fd.append('new_password', document.getElementById('reset-new-pw').value);
+      fd.append('confirm_password', document.getElementById('reset-confirm-pw').value);
+      resetBusy = true;
+      updateResetControls();
+      try {
+        const res = await fetch('/api/auth/teacher/reset/complete', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return showAlert(data.error || 'Could not reset password.');
+        document.getElementById('login-email').value = resetIdentifier;
+        clearResetFlow();
+        switchTeacherAuth('login');
+        showAlert(data.message, 'success');
+      } catch (err) {
+        showAlert('Could not reach the server. Try saving your new password again.');
+      } finally {
+        resetBusy = false;
+        updateResetControls();
+      }
+    }
+
+    switchTeacherAuth("{{ initial_mode }}");
+  </script>
+</body>
+</html>

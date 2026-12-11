@@ -1,0 +1,27 @@
+<section class="student-identity" aria-labelledby="student-identity-heading">
+  <div class="student-identity-title">
+    <h2 id="student-identity-heading">Face ID{% if capture_voice %} &amp; Voiceprint{% endif %}</h2>
+    <span id="face-status" role="status">Photo required</span>
+  </div>
+  <p>Use your camera or upload a clear, front-facing photo.</p>
+  <div id="face-viewport" class="student-identity-viewport" hidden>
+    <video id="bio-video" autoplay playsinline muted hidden></video>
+    <img id="bio-preview" alt="Your selected Face ID photo" hidden>
+  </div>
+  <div class="student-identity-actions">
+    <button type="button" id="capture-face-btn">
+      <span id="capture-face-label">Capture Face ID</span>
+    </button>
+    <button type="button" id="upload-face-btn">Upload photo</button>
+    <input type="file" id="face-file-input" accept="image/*" hidden>
+  </div>
+  {% if capture_voice %}
+  <div class="student-identity-voice">
+    <button type="button" id="record-voice-btn">
+      <span id="voice-btn-label">Record voiceprint</span>
+    </button>
+    <span id="voice-status-text" role="status">Optional</span>
+    <audio id="voice-audio-preview" controls hidden aria-label="Listen to your recorded voiceprint"></audio>
+  </div>
+  {% endif %}
+</section>

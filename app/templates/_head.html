@@ -1,0 +1,192 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/static/assets/page-icon.png">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#4338CA',
+        'brand-forest': '#0F1012',
+        'brand-terracotta': '#4338CA',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0F1012',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#27272A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4338CA',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF2FF',
+        'light-on-secondary-container': '#312E81',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#134E4A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#0F1012',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F8FA',
+        'light-surface-container': '#F4F4F6',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#0F1012',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-inverse-surface': '#0F1012',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#A5B4FC',
+        'dark-primary': '#A5B4FC',
+        'dark-on-primary': '#1E1B4B',
+        'dark-primary-container': '#27272A',
+        'dark-on-primary-container': '#FAFAFA',
+        'dark-secondary': '#818CF8',
+        'dark-on-secondary': '#1E1B4B',
+        'dark-surface': '#0F1012',
+        'dark-on-surface': '#FAFAFA',
+        'dark-outline-variant': '#27272A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md': ['42px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+<style>
+  .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+  }
+  [hidden] { display: none !important; }
+  .studio-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(15, 16, 18, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 16, 18, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  @media (min-width: 768px) {
+    .studio-grid-bg { background-size: 40px 40px; }
+  }
+  @keyframes nexusFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes float-subtle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+  @keyframes float-delayed { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(5px); } }
+  @keyframes pulse-ring { 0%, 100% { transform: scale(0.95); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+  @keyframes marquee-scroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+  @keyframes scan-sweep { 0%, 100% { transform: translateY(0px); opacity: 0.35; } 50% { transform: translateY(150px); opacity: 0.9; } }
+  @keyframes wave-bar { 0%, 100% { transform: scaleY(0.42); } 50% { transform: scaleY(1); } }
+  .animate-nexus-fade { animation: nexusFadeUp 0.45s ease-out both; }
+  .animate-float-subtle { animation: float-subtle 4s ease-in-out infinite; }
+  .animate-float-delayed { animation: float-delayed 4.6s ease-in-out infinite; }
+  .animate-pulse-ring, .animate-nexus-pulse { animation: pulse-ring 2.4s ease-in-out infinite; }
+  .animate-marquee { animation: marquee-scroll 26s linear infinite; }
+  .animate-scan-sweep, .animate-nexus-scan { animation: scan-sweep 3.2s ease-in-out infinite; }
+  .animate-wave-1 { animation: wave-bar 1.05s ease-in-out infinite; transform-origin: bottom; }
+  .animate-wave-2 { animation: wave-bar 1.05s ease-in-out 0.2s infinite; transform-origin: bottom; }
+  .animate-wave-3 { animation: wave-bar 1.05s ease-in-out 0.4s infinite; transform-origin: bottom; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-nexus-fade, .animate-float-subtle, .animate-float-delayed, .animate-pulse-ring, .animate-nexus-pulse,
+    .animate-marquee, .animate-scan-sweep, .animate-nexus-scan, .animate-wave-1, .animate-wave-2, .animate-wave-3 {
+      animation: none !important;
+    }
+  }
+  .nx-md h1, .nx-md h2, .nx-md h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; margin: 0.75rem 0 0.35rem; color: #0F1012; }
+  .nx-md h1 { font-size: 1.25rem; } .nx-md h2 { font-size: 1.1rem; } .nx-md h3 { font-size: 1rem; }
+  .nx-md p { margin: 0.35rem 0; line-height: 1.6; }
+  .nx-md ul, .nx-md ol { margin: 0.35rem 0 0.35rem 1.25rem; list-style: disc; }
+  .nx-md ol { list-style: decimal; }
+  .nx-md pre { background: #0F1012; color: #FAFAFA; padding: 0.75rem; border-radius: 12px; overflow-x: auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; margin: 0.5rem 0; }
+  .nx-md code { background: #F4F4F6; padding: 0.1rem 0.35rem; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .nx-md pre code { background: transparent; padding: 0; }
+</style>
+<script src="/static/js/nx_utils.js?v=7" defer></script>

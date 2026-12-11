@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Teacher Space — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+  {% set active_nav = 'teacher' %}
+  {% set show_logout = 'logoutTeacher()' %}
+  {% include "_header.html" %}
+
+  <main id="teacher-space" class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg md:gap-gutter-xl">
+
+    <!-- Teacher Workspace Header Card (Desktop & Mobile Fitting) -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-md md:p-gutter-lg border border-light-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md md:gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <span class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-light-primary text-light-on-primary font-headline text-headline-sm md:text-headline-md flex items-center justify-center shrink-0">
+          {{ (teacher.name or teacher.username or 'T')[:1] | upper }}
+        </span>
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-sm md:text-headline-lg text-light-on-surface truncate">{{ teacher.name or teacher.username }}</h1>
+            <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">Faculty Lead</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant truncate">@{{ teacher.username }} · Teacher Space</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+        <button type="button" onclick="openBlackboardModal()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm md:text-label-lg hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+          <span>Blackboard to Notes</span>
+        </button>
+        <a href="/teacher/exam-builder" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-lg hover:bg-light-primary-container transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span>Create Live Test</span>
+        </a>
+        <a href="/teacher/settings" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4 Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md md:gap-gutter-lg items-stretch">
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Active Class Roster</span>
+        <p id="att-enrolled-badge" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">0 enrolled</p>
+        <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full w-fit">Photo &amp; Voice AI ready</span>
+      </article>
+
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Assessments Queue</span>
+        <p id="teacher-assessments-count" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">0 published</p>
+        <button type="button" onclick="switchTeacherTab('notes')" class="text-left font-body text-label-md text-light-primary hover:text-light-secondary">Manage Notes &amp; Assignments →</button>
+      </article>
+
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Telegram Alerts</span>
+        <p id="teacher-tg-badge" class="font-headline text-headline-lg text-light-on-surface">Checking...</p>
+        <button type="button" onclick="window.openTelegramConfigModal()" class="text-left font-body text-label-md text-light-secondary hover:underline">Configure Telegram Alerts →</button>
+      </article>
+
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant">ExamSpace &amp; Grading</span>
+        <p id="teacher-livetests-count" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">0 Active</p>
+        <a href="/teacher/exam-grading" class="font-body text-label-md text-light-primary hover:text-light-secondary">Open Grading Results →</a>
+      </article>
+    </section>
+
+    <!-- Teacher Navigation Tabs -->
+    <section class="flex flex-col gap-gutter-lg">
+      <nav aria-label="Teacher workspace navigation" class="flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant w-full md:w-fit overflow-x-auto no-scrollbar">
+        <button id="tnav-attendance" type="button" onclick="switchTeacherTab('attendance')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
+          <span>Attendance</span>
+        </button>
+        <button id="tnav-subjects" type="button" onclick="switchTeacherTab('subjects')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+          <span>Subjects</span>
+        </button>
+        <button id="tnav-records" type="button" onclick="switchTeacherTab('records')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+          <span>Records</span>
+        </button>
+        <button id="tnav-livetests" type="button" onclick="switchTeacherTab('livetests')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+          <span>Live Tests</span>
+        </button>
+        <button id="tnav-notes" type="button" onclick="switchTeacherTab('notes')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+          <span>Notes</span>
+        </button>
+        <button id="tnav-studio" type="button" onclick="switchTeacherTab('studio')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+          <span>AI Studio</span>
+        </button>
+      </nav>
+
+      <!-- Tab Panel: Attendance (Default) -->
+      <section id="tpanel-attendance" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <article class="lg:col-span-7 bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <span class="font-mono text-mono-sm text-light-secondary uppercase">Panoramic Face ID &amp; Voice Roll Call</span>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Biometric Roll Call</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Capture classroom photos or run voice attendance, then review before saving.</p>
+            </div>
+            <select id="att-subject-select" aria-label="Select subject" onchange="updateAttendanceSubjectBadge()" class="w-full sm:w-auto px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-lg text-light-on-surface">
+              <option value="">Loading subjects...</option>
+            </select>
+          </div>
+
+          <!-- Live Viewfinder + Animated Scan Stub -->
+          <div class="relative rounded-xl overflow-hidden border border-light-outline-variant bg-light-inverse-surface">
+            <img src="/static/assets/hero-classroom.png" alt="Lecture hall biometric roll call preview" class="w-full h-40 md:h-44 object-cover opacity-90">
+            <div class="absolute inset-x-0 top-0 h-0.5 bg-accent animate-scan-sweep pointer-events-none" aria-hidden="true"></div>
+            <div class="p-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">Panoramic multi-angle deduplication active</span>
+              <button type="button" onclick="openClassroomCameraModal()" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm hover:bg-light-primary-container transition-colors">
+                OPEN LIVE CAM
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload / Capture Controls -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="openClassroomCameraModal()" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              <span>Capture Classroom</span>
+            </button>
+            <label class="cursor-pointer inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">panorama</span>
+              <span>Upload Panoramic</span>
+              <input id="att-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="stageAttendancePhotos(this.files)">
+            </label>
+            <button type="button" onclick="openVoiceAttendanceModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-lg hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+              <span>Voice Attendance</span>
+            </button>
+            <button id="att-clear-photos-btn" type="button" onclick="clearStagedPhotos()" class="hidden inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-outline-variant text-light-error font-body text-label-lg hover:bg-light-error-container">
+              <span class="material-symbols-outlined text-title-md">delete</span>
+              <span>Clear</span>
+            </button>
+          </div>
+
+          <div id="att-staged-grid" class="hidden w-full grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+          <button id="btn-run-face-att" type="button" onclick="runFaceAttendance()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-label-lg hover:bg-light-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">face_retouching_natural</span>
+            <span>Run Face Analysis</span>
+          </button>
+
+          <!-- Attendance Review List (Populated after AI Analysis) -->
+          <div id="att-review-box" class="hidden border-t border-light-outline-variant/60 pt-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono text-mono-sm uppercase text-light-secondary">AI ATTENDANCE REVIEW</span>
+                <h3 id="att-review-summary" class="font-title text-title-md text-light-on-surface"></h3>
+              </div>
+              <button type="button" onclick="saveReviewedAttendance()" class="px-gutter-lg py-2 rounded-full bg-success text-on-success font-body text-label-lg hover:opacity-95">Save Attendance</button>
+            </div>
+            <div id="att-review-rows" class="divide-y divide-light-outline-variant/40 max-h-72 overflow-y-auto"></div>
+          </div>
+        </article>
+
+        <!-- Right Rail: Blackboard Photo Conversion & Next ExamSpace -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <article class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Blackboard Converter</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">AI Vision</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant">Convert today's whiteboard equations into clean Markdown notes and publish directly to your subject.</p>
+            <button type="button" onclick="openBlackboardModal()" class="w-full py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors">Convert &amp; Publish Notes</button>
+          </article>
+
+          <article id="telegram-alerts" class="rounded-2xl p-gutter-lg bg-light-inverse-surface text-light-inverse-on-surface border border-light-on-surface-variant/30 flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-inverse-primary uppercase">ExamSpace · Webhook</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">Telegram Ready</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-inverse-on-surface">Next Live Test Alert</h3>
+            <div id="teacher-next-test-card" class="p-gutter-md rounded-xl bg-light-primary-container border border-light-on-surface-variant/40 flex flex-col gap-gutter-xs font-mono text-mono-sm text-light-inverse-on-surface/85 tabular-nums">
+              <span>No live tests scheduled yet.</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <a href="/teacher/exam-builder" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-full bg-light-surface text-light-primary font-body text-label-md hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+                <span>Exam Builder</span>
+              </a>
+              <button type="button" onclick="switchTeacherTab('records')" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-on-surface-variant/40 text-light-inverse-on-surface font-body text-label-md hover:bg-light-primary-container">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                <span>CSV Logs</span>
+              </button>
+            </div>
+          </article>
+        </aside>
+      </section>
+
+      <!-- Tab Panel: Manage Subjects -->
+      <section id="tpanel-subjects" class="hidden flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Manage Subjects</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Create classes, share QR join links, and manage enrolled rosters.</p>
+          </div>
+          <button type="button" onclick="openCreateSubjectModal()" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-title-md">add_circle</span>
+            <span>Create New Subject</span>
+          </button>
+        </div>
+        <div id="teacher-subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: Attendance Records -->
+      <section id="tpanel-records" class="hidden flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Attendance Records</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Review logged sessions across your subjects and export CSV reports.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <select id="records-subject-filter" onchange="renderAttendanceRecords()" class="rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-2 font-body text-body-md">
+              <option value="">All subjects</option>
+            </select>
+            <a id="records-export-link" href="/api/teacher/attendance/export.csv" class="inline-flex items-center gap-2 px-gutter-md py-2 rounded-full bg-light-surface border border-light-outline-variant font-body text-label-lg hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md text-light-primary">download</span>
+              <span>Export CSV</span>
+            </a>
+          </div>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                <tr>
+                  <th class="px-4 py-3">Date / Time</th>
+                  <th class="px-4 py-3">Subject</th>
+                  <th class="px-4 py-3">Student</th>
+                  <th class="px-4 py-3">Reg. No.</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-records-tbody" class="divide-y divide-light-outline-variant font-body text-body-md"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab Panel: Live Tests -->
+      <section id="tpanel-livetests" class="hidden flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Live Tests &amp; AI Grading</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Generate tests from course notes or private uploads, trigger Gemini theory grading, and publish marks.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="/teacher/exam-builder" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-title-md">add</span>
+              <span>Open Exam Builder</span>
+            </a>
+            <button type="button" onclick="openCreateLiveTestModal()" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-lg hover:bg-light-surface-container">
+              <span>Quick Modal</span>
+            </button>
+          </div>
+        </div>
+        <div id="teacher-livetests-list" class="flex flex-col gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: Course Notes -->
+      <section id="tpanel-notes" class="hidden flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Course Notes &amp; Blackboard Converter</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Upload notes, digitize classroom boards with Gemini, and attach assessments or live tests.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="openUploadNoteModal()" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-title-md">upload_file</span>
+              <span>Upload Note</span>
+            </button>
+            <button type="button" onclick="openBlackboardModal()" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded-full bg-light-surface border border-light-outline-variant font-body text-label-lg hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md text-light-primary">photo_camera</span>
+              <span>Blackboard Digitizer</span>
+            </button>
+          </div>
+        </div>
+        <div id="teacher-notes-list" class="flex flex-col gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: AI Learning Studio -->
+      <section id="tpanel-studio" class="hidden flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface">AI Learning Studio</h2>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <span class="font-mono text-mono-sm uppercase text-light-secondary">LESSON &amp; DISCUSSION STUDIO</span>
+            <h3 class="font-headline text-headline-md text-light-on-surface">Generate lesson plans, quizzes, and explanations</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Upload any PDF, DOCX, PPTX, or lecture photo in the full-screen Learning Studio powered by Google ADK and Gemini.</p>
+          </div>
+          <a href="/studio" class="inline-flex items-center gap-2 px-gutter-xl py-3 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container shrink-0">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            <span>Open AI Learning Studio</span>
+          </a>
+        </article>
+      </section>
+    </section>
+
+    <!-- Live Student Doubt Queue -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">forum</span>
+          </span>
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Live Student Doubt Queue</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Answer incoming lecture questions or draft an AI explanation for the cohort.</p>
+          </div>
+        </div>
+        <span id="teacher-doubt-count" class="font-mono text-mono-sm px-3 py-1 rounded-full bg-warning-container text-on-warning-container tabular-nums">2 Unresolved</span>
+      </div>
+
+      <div class="divide-y divide-light-outline-variant/50">
+        <div class="py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="font-mono text-mono-sm text-light-secondary">LECTURE DOUBT</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">· Signal Processing Cohort</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface mt-0.5">Why does muscle noise above 150 Hz fold into the diagnostic ECG band?</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <a href="/studio?prompt=Explain%20why%20muscle%20noise%20above%20150%20Hz%20folds%20into%20the%20diagnostic%20ECG%20band." class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">Draft AI Reply</a>
+            <button type="button" onclick="this.textContent = 'Resolved'; this.classList.remove('bg-light-primary', 'text-light-on-primary'); this.classList.add('bg-success-container', 'text-on-success-container');" class="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm hover:bg-light-primary-container">Mark Resolved</button>
+          </div>
+        </div>
+        <div class="py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="font-mono text-mono-sm text-light-secondary">LAB QUERY</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">· Anonymous Student</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface mt-0.5">Should Lab 4 bandpass cutoff be 40 Hz or 45 Hz before notch filtering?</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <a href="/studio?prompt=Compare%2040%20Hz%20vs%2045%20Hz%20bandpass%20cutoff%20before%20notch%20filtering." class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">Draft AI Reply</a>
+            <button type="button" onclick="this.textContent = 'Resolved'; this.classList.remove('bg-light-primary', 'text-light-on-primary'); this.classList.add('bg-success-container', 'text-on-success-container');" class="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm hover:bg-light-primary-container">Mark Resolved</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Class Broadcast Composer -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+        </span>
+        <div>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Quick Telegram Broadcast</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Send an instant announcement or ExamSpace reminder to enrolled students.</p>
+        </div>
+      </div>
+
+      <form class="flex flex-wrap items-center gap-gutter-sm w-full md:w-auto" onsubmit="event.preventDefault(); window.openTelegramConfigModal();">
+        <label for="broadcast-msg" class="sr-only">Class announcement</label>
+        <input id="broadcast-msg" type="text" placeholder="Midterm room moved to Hall B..." class="flex-1 md:w-72 px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+        <button type="submit" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Send Alert</button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Shared Modal Backdrop -->
+  <div id="nx-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low">
+        <div>
+          <span id="nx-modal-kicker" class="font-mono text-mono-sm uppercase text-light-secondary"></span>
+          <h3 id="nx-modal-title" class="font-headline text-title-md text-light-on-surface"></h3>
+        </div>
+        <button type="button" onclick="closeModal()" aria-label="Close modal" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="nx-modal-body" class="p-gutter-lg overflow-y-auto flex-1 flex flex-col gap-gutter-md"></div>
+    </div>
+  </div>
+
+  <script>
+    window.INITIAL_TEACHER_TAB = "{{ initial_tab }}";
+  </script>
+  <script src="/static/js/teacher_app.js?v=3" defer></script>
+</body>
+</html>

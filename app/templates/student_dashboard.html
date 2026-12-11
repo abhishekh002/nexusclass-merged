@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Student Space — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+  {% set active_nav = 'student' %}
+  {% set show_logout = 'logoutStudent()' %}
+  {% include "_header.html" %}
+
+  <main id="student-space" class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg md:gap-gutter-xl">
+
+    {% if enrolled_banner %}
+    <div class="p-gutter-md rounded-xl bg-success-container text-on-success-container font-body text-body-md">
+      Enrolled in <strong>{{ enrolled_banner }}</strong> via join link!
+    </div>
+    {% endif %}
+
+    <!-- Workspace Header Card (Desktop & Mobile Fitting) -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-md md:p-gutter-lg border border-light-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md md:gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <span class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-light-primary text-light-on-primary font-headline text-headline-sm md:text-headline-md flex items-center justify-center shrink-0">
+          {{ (student.name or 'S')[:1] | upper }}
+        </span>
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-sm md:text-headline-lg text-light-on-surface truncate">{{ student.name }}</h1>
+            <span role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-success-container text-on-success-container font-body text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+              <span>Face-ID Verified</span>
+            </span>
+          </div>
+          <p class="font-mono text-mono-sm md:text-mono-md text-light-on-surface-variant tabular-nums truncate">
+            Reg. {{ student.registration_number or 'Verified Profile' }} · Student Space
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-gutter-sm shrink-0">
+        <form onsubmit="enrollByCode(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+          <label class="sr-only" for="join-code-input">Subject join code</label>
+          <input id="join-code-input" type="text" placeholder="Join code (e.g. CS-402-NX)" class="w-full sm:w-56 px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface placeholder:text-light-on-surface-variant font-mono text-mono-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span>Join Subject</span>
+          </button>
+        </form>
+        <a href="/student/settings" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3 Top Summary Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md md:gap-gutter-lg items-stretch">
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-body text-label-sm text-light-on-surface-variant">Enrolled Courses</p>
+            <p id="student-active-courses-count" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums mt-1">0 active courses</p>
+          </div>
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">library_books</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Face Verified</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">{{ 'Voiceprint Active' if student.has_voice else 'Voiceprint Optional' }}</span>
+        </div>
+      </article>
+
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-body text-label-sm text-light-on-surface-variant">GPA Forecaster</p>
+            <p id="student-projected-gpa" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums mt-1">—</p>
+          </div>
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-light-surface-container-low text-light-primary shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+          </span>
+        </div>
+        <p id="student-avg-att-note" class="font-body text-body-md text-light-on-surface-variant">Simulate upcoming class attendance across your enrolled subjects.</p>
+      </article>
+
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-body text-label-sm text-light-on-surface-variant">Study Buddies &amp; AI</p>
+            <p class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface mt-1">Peer Studio</p>
+          </div>
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <a href="/studio" class="font-body text-label-lg text-light-primary hover:underline">Open AI Studio</a>
+          <span class="text-light-outline-variant">·</span>
+          <a href="/student/challenge" class="font-body text-label-lg text-light-secondary hover:underline">Paired Challenge</a>
+          <span class="text-light-outline-variant">·</span>
+          <button type="button" onclick="switchStudentTab('buddies')" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary">View Peers</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Studio Visual & Next ExamSpace Session Obsidian Stage -->
+    <section class="bg-light-inverse-surface text-light-inverse-on-surface rounded-2xl p-gutter-md md:p-gutter-lg border border-light-on-surface-variant/30 grid grid-cols-1 md:grid-cols-12 gap-gutter-md md:gap-gutter-lg items-center">
+      <div class="md:col-span-5">
+        <img src="/static/assets/hero-mobile.png" alt="Student study workspace and ExamSpace pre-flight" class="w-full h-40 md:h-44 object-cover rounded-xl border border-light-on-surface-variant/30">
+      </div>
+      <div class="md:col-span-7 flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-light-inverse-primary">NEXT EXAMSPACE SESSION</span>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="flex items-end gap-1 h-4" aria-hidden="true">
+              <span class="w-1 h-3 rounded-full bg-light-inverse-primary animate-wave-1"></span>
+              <span class="w-1 h-4 rounded-full bg-light-inverse-on-surface animate-wave-2"></span>
+              <span class="w-1 h-2.5 rounded-full bg-light-inverse-primary animate-wave-3"></span>
+            </div>
+            <button type="button" aria-pressed="true" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); const s = this.querySelector('span'); s.textContent = this.getAttribute('aria-pressed') === 'true' ? 'GUARD ON' : 'GUARD OFF'; this.classList.toggle('bg-light-surface'); this.classList.toggle('text-light-primary'); this.classList.toggle('bg-light-primary-container'); this.classList.toggle('text-light-inverse-on-surface');" class="px-3 py-1 rounded-full bg-light-surface text-light-primary font-mono text-mono-sm transition-colors duration-state-change">
+              <span>GUARD ON</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <span id="spotlight-time" class="font-mono text-mono-sm text-light-inverse-primary tabular-nums">Checking schedule...</span>
+          <h2 id="spotlight-title" class="font-headline text-headline-sm md:text-headline-md text-light-inverse-on-surface mt-1">Course Live Tests &amp; ExamSpace</h2>
+          <p id="spotlight-desc" class="font-body text-body-md text-light-inverse-on-surface/80 mt-1">Full-screen ExamSpace mode with 3-violation auto-submit protection.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button id="spotlight-cta-btn" type="button" onclick="switchStudentTab('livetests')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface text-light-primary font-body text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+            <span>Open Live Tests</span>
+          </button>
+          <a href="/examspace" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-on-surface-variant/40 bg-light-primary-container text-light-inverse-on-surface font-body text-label-lg hover:opacity-90">
+            <span>Open Pre-Flight</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Navigation Tabs -->
+    <section class="flex flex-col gap-gutter-lg">
+      <nav aria-label="Student workspace navigation" class="flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant w-full md:w-fit overflow-x-auto no-scrollbar">
+        <button id="nav-subjects" type="button" onclick="switchStudentTab('subjects')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+          <span>Enrolled Subjects</span>
+        </button>
+        <button id="nav-assessments" type="button" onclick="switchStudentTab('assessments')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment</span>
+          <span>Assessments</span>
+        </button>
+        <button id="nav-livetests" type="button" onclick="switchStudentTab('livetests')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+          <span>Live Tests</span>
+        </button>
+        <button id="nav-aihub" type="button" onclick="switchStudentTab('aihub')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+          <span>AI Study Hub</span>
+        </button>
+        <button id="nav-gpa" type="button" onclick="switchStudentTab('gpa')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span>GPA Forecaster</span>
+        </button>
+        <button id="nav-buddies" type="button" onclick="switchStudentTab('buddies')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-sm md:text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+          <span>Study Buddies</span>
+        </button>
+      </nav>
+
+      <!-- Tab Panel: Enrolled Subjects (Default) -->
+      <section id="tab-panel-subjects" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Enrolled Subjects &amp; Interactive Notes</h2>
+            <div class="flex items-center gap-3">
+              <a href="/student/notes" class="font-body text-label-md text-light-secondary hover:underline">Subject Notes Reader →</a>
+              <button type="button" onclick="switchStudentTab('aihub')" class="hidden sm:inline font-body text-label-md text-light-primary hover:underline">Browse all</button>
+            </div>
+          </div>
+          <div id="student-subjects-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch"></div>
+        </div>
+
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+          <article class="p-gutter-lg rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-secondary uppercase">Biometric ID</span>
+              <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container tabular-nums">{{ 'Face + Voice' if student.has_voice else 'Face ID Ready' }}</span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Face &amp; Voice Attendance</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Ready for panoramic classroom check-in and hands-free voice roll call.</p>
+            <button type="button" onclick="switchStudentTab('aihub')" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+              <span class="font-body text-label-lg">{{ 'Update Voiceprint' if student.has_voice else 'Set Up Voiceprint' }}</span>
+            </button>
+          </article>
+
+          <article class="p-gutter-lg rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-secondary uppercase">Profile &amp; Alerts</span>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">tune</span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Preferences &amp; Biometrics</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Manage Face ID, voiceprint backup, and ExamSpace notification settings.</p>
+            <a href="/student/settings" class="w-full text-center px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-lg text-light-on-surface hover:bg-light-surface-container">
+              Open Profile Settings
+            </a>
+          </article>
+        </aside>
+      </section>
+
+      <!-- Tab Panel: Assessments -->
+      <section id="tab-panel-assessments" class="hidden flex-col gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Assessments &amp; Results</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Submit assignments online and view published grades &amp; teacher feedback.</p>
+        </div>
+        <div id="student-assessments-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: Live Tests -->
+      <section id="tab-panel-livetests" class="hidden flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Scheduled Live Tests</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Timed course tests with full-screen focus mode and instant MCQ + Gemini theory grading.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <a href="/examspace" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-lg text-light-on-surface hover:bg-light-surface-container">
+              <span>Pre-Flight Check</span>
+            </a>
+            <a href="/exam" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+              <span>Open ExamSpace</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+            </a>
+          </div>
+        </div>
+        <div id="student-livetests-list" class="flex flex-col gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: AI Study Hub -->
+      <section id="tab-panel-aihub" class="hidden flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface">AI Study Hub, Course Notes &amp; Voiceprint</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg">
+          <article class="md:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">Quick AI Question</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Ask a question directly or open any course note in the Interactive Reader for ELI5 explanations, audio playback, and 3-MCQ practice quizzes.</p>
+            <form onsubmit="launchStudioWithPrompt(event)" class="flex flex-col sm:flex-row gap-gutter-sm">
+              <input id="aihub-quick-input" type="text" placeholder="Ask about a lecture topic or request an ELI5..." class="flex-1 rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-2.5 font-body text-body-md text-light-on-surface">
+              <button type="submit" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">Ask Studio</button>
+            </form>
+          </article>
+
+          <article class="md:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-sm uppercase text-light-secondary">VOICE ATTENDANCE PROFILE</span>
+              <h3 class="font-title text-title-md text-light-on-surface">{% if student.has_voice %}Update your voiceprint{% else %}Set up voice attendance{% endif %}</h3>
+              <p id="stu-voice-status" class="font-body text-body-md text-light-on-surface-variant">Record a short phrase so teachers can mark your attendance hands-free.</p>
+            </div>
+            <div class="flex flex-wrap gap-gutter-sm shrink-0">
+              <button id="stu-voice-rec-btn" type="button" onclick="toggleStudentVoiceRecord()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+                <span id="stu-voice-rec-lbl">Record Voice</span>
+              </button>
+              <button id="stu-voice-save-btn" type="button" onclick="saveStudentVoiceProfile()" class="hidden px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg">
+                Save Voiceprint
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div id="student-notes-list" class="flex flex-col gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: GPA Forecaster -->
+      <section id="tab-panel-gpa" class="hidden flex-col gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Attendance-to-Grade Impact Forecaster</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Simulate how attending or missing upcoming classes impacts your attendance standing.</p>
+        </div>
+        <div id="gpa-forecaster-body" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md"></div>
+      </section>
+
+      <!-- Tab Panel: Study Buddies -->
+      <section id="tab-panel-buddies" class="hidden flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Study Buddies &amp; Collaborative Challenges</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Find classmates in your courses and solve AI-generated paired challenges together.</p>
+          </div>
+          <a href="/student/challenge" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">
+            <span>Open Paired Challenge</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+          </a>
+        </div>
+        <div id="study-buddies-body" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md"></div>
+      </section>
+    </section>
+
+    <!-- Live Lecture Doubt & Office Hours -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">forum</span>
+          </span>
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Live Lecture Doubt &amp; Office Hours</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Send a quick question to your instructor during or after class.</p>
+          </div>
+        </div>
+        <span id="student-doubt-status" class="font-mono text-mono-sm px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant">Queue Open · Ask Anytime</span>
+      </div>
+
+      <form class="flex flex-wrap items-center gap-gutter-sm" onsubmit="event.preventDefault(); const inp = document.getElementById('student-doubt-input'); const st = document.getElementById('student-doubt-status'); if (inp.value.trim()) { st.textContent = 'Sent to Instructor · Queued'; st.classList.remove('bg-light-surface-container', 'text-light-on-surface-variant'); st.classList.add('bg-success-container', 'text-on-success-container'); if (window.NX) window.NX.toast('Doubt sent to your instructor queue.', 'success'); inp.value = ''; }">
+        <label for="student-doubt-input" class="sr-only">Ask a lecture doubt</label>
+        <input id="student-doubt-input" type="text" placeholder="Ask about a lecture derivation, lab setup, or exam scope..." class="flex-1 min-w-60 px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        <button type="button" aria-pressed="false" onclick="const on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', String(on)); this.querySelector('span').textContent = on ? 'Anonymous: ON' : 'Anonymous: OFF'; this.classList.toggle('bg-light-secondary-container', on); this.classList.toggle('text-light-on-secondary-container', on);" class="px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container">
+          <span>Anonymous: OFF</span>
+        </button>
+        <button type="submit" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">Send Doubt</button>
+      </form>
+    </section>
+
+    <!-- Interactive Weekly Study Rhythm -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Weekly Study Rhythm</h2>
+          <p id="study-day-detail" class="font-body text-body-md text-light-on-surface-variant">Wednesday · 3.4 hrs in AI Studio · Face-ID check-ins verified</p>
+        </div>
+        <span class="font-mono text-mono-sm px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container tabular-nums">16.8 hrs this week</span>
+      </div>
+
+      <div class="grid grid-cols-7 gap-gutter-xs sm:gap-gutter-sm items-end pt-gutter-sm">
+        <button type="button" onclick="selectStudyDay(this, 'Monday · 2.1 hrs in AI Studio · Check-ins verified')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="w-full h-12 rounded-lg bg-light-outline-variant/60"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">MON</span>
+        </button>
+        <button type="button" onclick="selectStudyDay(this, 'Tuesday · 2.8 hrs in AI Studio · Check-ins verified')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="w-full h-16 rounded-lg bg-light-outline-variant/60"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">TUE</span>
+        </button>
+        <button type="button" onclick="selectStudyDay(this, 'Wednesday · 3.4 hrs in AI Studio · Face-ID check-ins verified')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-secondary bg-light-secondary-container transition-colors duration-state-change">
+          <span class="w-full h-24 rounded-lg bg-light-secondary"></span>
+          <span class="font-mono text-mono-sm text-light-secondary">WED</span>
+        </button>
+        <button type="button" onclick="selectStudyDay(this, 'Thursday · 2.5 hrs in ExamSpace Prep · Check-ins verified')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="w-full h-14 rounded-lg bg-light-outline-variant/60"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">THU</span>
+        </button>
+        <button type="button" onclick="selectStudyDay(this, 'Friday · 3.1 hrs in Paired Challenge · Check-ins verified')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="w-full h-20 rounded-lg bg-light-outline-variant/60"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">FRI</span>
+        </button>
+        <button type="button" onclick="selectStudyDay(this, 'Saturday · 1.6 hrs Flashcards · Self-study')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="w-full h-10 rounded-lg bg-light-outline-variant/60"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">SAT</span>
+        </button>
+        <button type="button" onclick="selectStudyDay(this, 'Sunday · 1.3 hrs Revision Notes · Self-study')" class="day-bar flex flex-col items-center gap-gutter-xs p-2 sm:p-gutter-sm rounded-xl border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="w-full h-8 rounded-lg bg-light-outline-variant/60"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">SUN</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared Modal -->
+  <div id="nx-stu-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low">
+        <div>
+          <span id="nx-stu-modal-kicker" class="font-mono text-mono-sm uppercase text-light-secondary"></span>
+          <h3 id="nx-stu-modal-title" class="font-headline text-title-md text-light-on-surface"></h3>
+        </div>
+        <button type="button" onclick="closeStuModal()" aria-label="Close modal" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="nx-stu-modal-body" class="p-gutter-lg overflow-y-auto flex-1 flex flex-col gap-gutter-md"></div>
+    </div>
+  </div>
+
+  <script>
+    window.INITIAL_STUDENT_TAB = "{{ initial_tab }}";
+    function selectStudyDay(btn, detail) {
+      document.getElementById('study-day-detail').textContent = detail;
+      document.querySelectorAll('.day-bar').forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle('border-light-secondary', active);
+        el.classList.toggle('bg-light-secondary-container', active);
+        el.classList.toggle('border-light-outline-variant', !active);
+        el.classList.toggle('bg-light-surface-container-low', !active);
+        const bar = el.querySelector('span:first-child');
+        const lbl = el.querySelector('span:last-child');
+        if (bar) {
+          bar.classList.toggle('bg-light-secondary', active);
+          bar.classList.toggle('bg-light-outline-variant/60', !active);
+        }
+        if (lbl) {
+          lbl.classList.toggle('text-light-secondary', active);
+          lbl.classList.toggle('text-light-on-surface-variant', !active);
+        }
+      });
+    }
+  </script>
+  <script src="/static/js/student_app.js?v=3" defer></script>
+</body>
+</html>

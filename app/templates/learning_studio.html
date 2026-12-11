@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/static/css/studio_notes.css?v=2">
+  <script src="/static/vendor/markdown-it/markdown-it.min.js" defer></script>
+  <script src="/static/vendor/katex/katex.min.js" defer></script>
+  <script src="/static/js/studio_notes.js" defer></script>
+  <title>AI Learning Studio — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  {% set active_nav = 'studio' %}
+  {% include "_header.html" %}
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-md md:py-gutter-lg flex flex-col gap-gutter-md md:gap-gutter-lg">
+
+    <!-- Studio Sub-Header -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
+        <a href="{{ back_url }}" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container-low shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>{{ back_label }}</span>
+        </a>
+        <div>
+          <h1 class="font-headline text-headline-sm md:text-headline-lg text-light-on-surface">AI Learning Studio</h1>
+          <p class="hidden sm:block font-body text-body-md text-light-on-surface-variant">Grounded in your uploaded PDFs, pasted text, and enrolled course notes.</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="clearStudioChat()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm md:text-label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_sweep</span>
+        <span>Clear Chat</span>
+      </button>
+    </div>
+
+    <!-- Two-Column Studio Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left Source & Context Panel -->
+      <aside class="lg:col-span-4 bg-light-surface-container-lowest rounded-2xl p-gutter-md md:p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md md:gap-gutter-lg">
+        <!-- Animated AI Presence Strip -->
+        <div class="flex items-center justify-between gap-gutter-md p-gutter-sm md:p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-10 h-10 rounded-xl bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface truncate">Studio Assistant</p>
+              <p class="font-mono text-mono-sm text-light-secondary truncate">Context-synced · Ready</p>
+            </div>
+          </div>
+          <div class="flex items-end gap-1 h-5 shrink-0" aria-hidden="true">
+            <span class="w-1 h-4 rounded-full bg-light-secondary animate-wave-1"></span>
+            <span class="w-1 h-5 rounded-full bg-light-primary animate-wave-2"></span>
+            <span class="w-1 h-3 rounded-full bg-light-secondary animate-wave-3"></span>
+          </div>
+        </div>
+
+        <!-- Upload Source Material -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-title text-title-md text-light-on-surface">Source Material</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Upload a PDF, Word file, PowerPoint, text/CSV, or image.</p>
+        </div>
+
+        <label class="border border-dashed border-light-outline-variant rounded-xl p-gutter-md md:p-gutter-lg bg-light-surface-container-low flex flex-col items-center text-center gap-gutter-xs cursor-pointer hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">upload_file</span>
+          <span class="font-body text-label-lg text-light-on-surface">Upload PDF, DOCX, PPTX or Image</span>
+          <span class="font-body text-label-sm text-light-on-surface-variant">Text, tables &amp; equations parsed</span>
+          <input id="studio-file-input" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp" class="sr-only" onchange="handleStudioFileUpload(this)">
+        </label>
+
+        <!-- Attached File Chip -->
+        <div id="attachedFileRow" class="hidden">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">description</span>
+            <span id="attachedFileName">file.pdf</span>
+            <button type="button" onclick="removeAttachedFile()" aria-label="Remove file" class="inline-flex items-center justify-center hover:opacity-75">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+        </div>
+
+        <!-- Custom Prompt Box + Generate Pill -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="studioPromptInput" class="font-body text-label-sm text-light-on-surface-variant">What should AI Studio do?</label>
+          <textarea id="studioPromptInput" rows="3" placeholder="Explain this diagram or summarize the page..." class="w-full rounded-xl border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></textarea>
+        </div>
+
+        <button id="studio-generate-btn" type="button" onclick="handleStudioGenerate()" class="w-full inline-flex items-center justify-center gap-gutter-sm py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-label-lg hover:opacity-95 transition-opacity">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+          <span>Generate</span>
+        </button>
+
+        <!-- Suggested Actions -->
+        <div class="hidden md:flex flex-col gap-gutter-xs">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Suggested Actions</span>
+          <button type="button" onclick="sendQuickPrompt('Explain the core concepts intuitively with a worked example.')" class="text-left px-gutter-md py-2 rounded-xl bg-light-surface-container-low hover:bg-light-surface-container font-body text-body-md text-light-on-surface transition-colors">Explain core concepts intuitively</button>
+          <button type="button" onclick="sendQuickPrompt('Build a 3-day midterm revision plan with checkpoints.')" class="text-left px-gutter-md py-2 rounded-xl bg-light-surface-container-low hover:bg-light-surface-container font-body text-body-md text-light-on-surface transition-colors">Build a 3-day revision plan</button>
+          <button type="button" onclick="sendQuickPrompt('Create 5 ExamSpace practice MCQs with answers and explanations.')" class="text-left px-gutter-md py-2 rounded-xl bg-light-surface-container-low hover:bg-light-surface-container font-body text-body-md text-light-on-surface transition-colors">Generate 5 ExamSpace MCQs</button>
+        </div>
+      </aside>
+
+      <!-- Right Studio Workspace -->
+      <section class="lg:col-span-8 min-w-0 bg-light-surface-container-lowest rounded-2xl p-gutter-md md:p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md md:gap-gutter-lg">
+
+        <!-- 4 Mode Tabs + Listen Button -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant/60 pb-gutter-md">
+          <div role="tablist" aria-label="AI Studio modes" class="grid grid-cols-4 sm:inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container w-full sm:w-auto">
+            <button role="tab" id="mode-understand" type="button" onclick="selectStudioMode('understand')" class="inline-flex items-center justify-center gap-gutter-xs px-2 sm:px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md hidden sm:inline" aria-hidden="true">lightbulb</span>
+              <span>Understand</span>
+            </button>
+            <button role="tab" id="mode-notes" type="button" onclick="selectStudioMode('notes')" class="inline-flex items-center justify-center gap-gutter-xs px-2 sm:px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md hidden sm:inline" aria-hidden="true">edit_note</span>
+              <span>Notes</span>
+            </button>
+            <button role="tab" id="mode-plan" type="button" onclick="selectStudioMode('plan')" class="inline-flex items-center justify-center gap-gutter-xs px-2 sm:px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md hidden sm:inline" aria-hidden="true">calendar_month</span>
+              <span>Plan</span>
+            </button>
+            <button role="tab" id="mode-practice" type="button" onclick="selectStudioMode('practice')" class="inline-flex items-center justify-center gap-gutter-xs px-2 sm:px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md hidden sm:inline" aria-hidden="true">quiz</span>
+              <span>Practice</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <span id="activeModeBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm uppercase">
+              <span>MODE: UNDERSTAND</span>
+            </span>
+          </div>
+        </div>
+
+        <p id="studioStatusText" class="font-mono text-mono-sm text-light-on-surface-variant -mt-2">
+          Nexusclass AI is ready to help you learn and explore{% if display_name %}, {{ display_name }}{% endif %}.
+        </p>
+
+        <!-- Chat & Markdown Result Area -->
+        <section id="studioChatLog" aria-label="Conversation history" class="flex-1 min-h-[340px] max-h-[520px] rounded-2xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md overflow-y-auto">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-md flex flex-col gap-gutter-md max-w-2xl">
+            <div class="flex items-start gap-gutter-sm">
+              <div class="w-8 h-8 rounded-lg bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              </div>
+              <div class="font-body text-body-md text-light-on-surface pt-gutter-xs">
+                Hi{% if display_name %}, {{ display_name }}{% endif %}! Welcome to Nexusclass AI. What would you like to learn today?
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" onclick="window.NX.toggleSpeak(this, 'Hi! Welcome to Nexusclass AI. What would you like to learn today?')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm hover:bg-light-primary-container transition-colors">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">play_arrow</span>
+                <span data-tts-label>Play</span>
+              </button>
+              <button type="button" onclick="sendQuickPrompt('Explain the core concepts and give a real-world example.')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-label-sm hover:bg-light-surface-container transition-colors">
+                <span>Explain key concepts</span>
+              </button>
+              <button type="button" onclick="sendQuickPrompt('Create 3 MCQ practice questions with answers and explanations.')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-label-sm hover:bg-light-surface-container transition-colors">
+                <span>Quiz me with 3 MCQs</span>
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Prompt Composer -->
+        <form onsubmit="handleComposerSubmit(event)" class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant/60">
+          <label for="chatComposerInput" class="sr-only">Message Nexusclass AI</label>
+          <input id="chatComposerInput" type="text" placeholder="Ask a follow-up, paste notes, or request practice MCQs..." class="flex-1 min-w-0 px-gutter-md py-3 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          <button id="composer-send-btn" type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg md:px-gutter-xl py-3 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+            <span>Send</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Interactive Concept Flashcard Flipper -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-md md:p-gutter-lg border border-light-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md md:gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-light-secondary">ACTIVE RECALL FLASHCARD · CLICK TO FLIP</span>
+        <p id="flashcard-text" class="font-headline text-headline-sm md:text-headline-md text-light-on-surface">What is the minimum Nyquist sampling rate for a 150 Hz ECG signal?</p>
+      </div>
+      <button type="button" onclick="const el = document.getElementById('flashcard-text'); const flipped = this.getAttribute('data-flipped') === 'true'; this.setAttribute('data-flipped', String(!flipped)); el.textContent = flipped ? 'What is the minimum Nyquist sampling rate for a 150 Hz ECG signal?' : '300 Hz (2 × f_max) to prevent high-frequency aliasing into the diagnostic band.';" data-flipped="false" class="w-full md:w-auto px-gutter-xl py-3 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+        Flip Answer
+      </button>
+    </section>
+  </main>
+
+  <script>
+    let currentMode = "{{ initial_mode }}";
+    let attachedFilename = null;
+    const chatHistory = [];
+    const studioPrompts = {
+      understand: 'Explain the key concepts clearly and walk through an intuitive example.',
+      notes: 'Write clear study notes with key ideas, formulas, and a worked example where useful.',
+      plan: 'Build a 45-minute lesson or study plan with checkpoints and discussion prompts.',
+      practice: 'Generate 5 practice questions with answers and step-by-step solutions.'
+    };
+
+    function selectStudioMode(mode) {
+      currentMode = mode;
+      Object.keys(studioPrompts).forEach((m) => {
+        const btn = document.getElementById('mode-' + m);
+        if (!btn) return;
+        const active = m === mode;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.setAttribute('aria-selected', String(active));
+        if (active) {
+          btn.className = 'inline-flex items-center justify-center gap-gutter-xs px-2 sm:px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm sm:text-label-lg transition-colors duration-state-change';
+        } else {
+          btn.className = 'inline-flex items-center justify-center gap-gutter-xs px-2 sm:px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm sm:text-label-lg transition-colors duration-state-change';
+        }
+      });
+      const promptInput = document.getElementById('studioPromptInput');
+      if (promptInput) promptInput.placeholder = studioPrompts[mode];
+      document.getElementById('activeModeBadge').querySelector('span').textContent = 'MODE: ' + mode.toUpperCase();
+    }
+
+    async function handleStudioFileUpload(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const statusText = document.getElementById('studioStatusText');
+      statusText.textContent = 'Extracting ' + f.name + '...';
+      const fd = new FormData();
+      fd.append('file', f);
+      try {
+        const res = await fetch('/api/studio/extract', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          window.NX.toast(data.error || 'Could not process file.', 'error');
+          statusText.textContent = 'File upload failed.';
+          return;
+        }
+        attachedFilename = data.filename;
+        document.getElementById('attachedFileName').textContent = data.filename;
+        document.getElementById('attachedFileRow').classList.remove('hidden');
+        statusText.textContent = data.message;
+      } catch (err) {
+        window.NX.toast('Network error uploading file.', 'error');
+      }
+    }
+
+    async function removeAttachedFile() {
+      attachedFilename = null;
+      document.getElementById('attachedFileRow').classList.add('hidden');
+      document.getElementById('studio-file-input').value = '';
+      await fetch('/api/studio/clear-file', { method: 'POST' });
+      document.getElementById('studioStatusText').textContent = 'Attachment removed.';
+    }
+
+    function appendMessage(role, text) {
+      const log = document.getElementById('studioChatLog');
+      const card = document.createElement('article');
+      if (role === 'user') {
+        card.className = 'self-end bg-light-primary text-light-on-primary rounded-2xl px-gutter-lg py-gutter-md max-w-xl';
+        const p = document.createElement('p');
+        p.className = 'font-body text-body-md whitespace-pre-wrap';
+        p.textContent = text;
+        card.appendChild(p);
+      } else {
+        card.className = 'studio-answer';
+        const header = document.createElement('header');
+        header.className = 'studio-answer-header';
+        const speaker = document.createElement('span');
+        speaker.textContent = 'Nexusclass AI';
+        header.appendChild(speaker);
+        const body = document.createElement('div');
+        body.className = 'studio-answer-content';
+        window.NXStudioNotes.renderInto(body, text);
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm hover:bg-light-primary-container transition-colors';
+        speakBtn.innerHTML = '<span class="material-symbols-outlined text-body-md">play_arrow</span><span data-tts-label>Play</span>';
+        speakBtn.onclick = () => window.NX.toggleSpeak(speakBtn, text);
+        header.appendChild(speakBtn);
+        card.append(header, body);
+      }
+      log.appendChild(card);
+      if (role === 'assistant') {
+        const offset = card.getBoundingClientRect().top - log.getBoundingClientRect().top;
+        log.scrollTop += offset - 16;
+      } else {
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+
+    async function sendStudioMessage(text) {
+      const statusText = document.getElementById('studioStatusText');
+      const sendBtn = document.getElementById('composer-send-btn');
+      const genBtn = document.getElementById('studio-generate-btn');
+      const displayLabel = attachedFilename ? `[${attachedFilename}] ${text}` : text;
+      appendMessage('user', displayLabel);
+      statusText.textContent = 'Gemini is thinking...';
+      sendBtn.disabled = true;
+      genBtn.disabled = true;
+
+      const fd = new FormData();
+      fd.append('message', text);
+      fd.append('mode', currentMode);
+      fd.append('history_json', JSON.stringify(chatHistory.slice(-10)));
+      fd.append('include_attachment', attachedFilename ? 'true' : 'false');
+
+      try {
+        const res = await fetch('/api/studio/chat', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          window.NX.toast(data.error || 'AI Studio request failed.', 'error');
+          statusText.textContent = 'Could not get response.';
+        } else {
+          chatHistory.push({ role: 'user', content: text });
+          chatHistory.push({ role: 'assistant', content: data.reply });
+          appendMessage('assistant', data.reply);
+          statusText.textContent = 'Nexusclass AI is ready.';
+        }
+      } catch (err) {
+        window.NX.toast('Network error communicating with AI Studio.', 'error');
+      } finally {
+        sendBtn.disabled = false;
+        genBtn.disabled = false;
+      }
+    }
+
+    function sendQuickPrompt(text) {
+      sendStudioMessage(text);
+    }
+
+    function handleStudioGenerate() {
+      const inp = document.getElementById('studioPromptInput');
+      const text = inp.value.trim() || studioPrompts[currentMode];
+      sendStudioMessage(text);
+    }
+
+    function handleComposerSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatComposerInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      sendStudioMessage(text);
+    }
+
+    function clearStudioChat() {
+      chatHistory.length = 0;
+      const log = document.getElementById('studioChatLog');
+      log.innerHTML = '';
+      appendMessage('assistant', 'Hi! Welcome to Nexusclass AI. What would you like to learn today?');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      selectStudioMode(currentMode);
+      const initialPrompt = {{ initial_prompt | tojson }};
+      if (initialPrompt && initialPrompt.trim()) {
+        sendStudioMessage(initialPrompt.trim());
+      }
+    });
+  </script>
+</body>
+</html>

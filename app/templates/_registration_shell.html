@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set document_title = page_title | default(role_label ~ ' Registration') %}
+  {% set switch_space_url = other_space_url | default('/' ~ other_role ~ '/auth?mode=register') %}
+  <title>{{ document_title }} | Nexusclass AI</title>
+  <link rel="icon" type="image/png" href="/static/assets/page-icon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block">
+  <link rel="stylesheet" href="/static/css/registration.css?v=2">
+  {% block dependencies %}{% endblock %}
+</head>
+<body class="registration">
+  <header class="registration-header">
+    <nav class="registration-nav" aria-label="{{ document_title }} navigation">
+      <a href="/" class="registration-brand">
+        <span class="registration-logo-mark" aria-hidden="true">
+          <span class="material-symbols-outlined" style="font-size:18px;">menu_book</span>
+        </span>
+        <span>NEXUSCLASS <span class="registration-brand-ai">AI</span></span>
+      </a>
+      <div class="registration-nav-links">
+        <div class="registration-portal-switch" role="navigation" aria-label="Portal switch">
+          <a href="{{ '/student/auth' if is_login else '/student/auth?mode=register' }}" class="registration-portal-tab" {% if role_label == 'Student' %}aria-current="page"{% endif %}>Student Portal</a>
+          <a href="{{ '/teacher/auth' if is_login else '/teacher/auth?mode=register' }}" class="registration-portal-tab" {% if role_label == 'Teacher' %}aria-current="page"{% endif %}>Teacher Portal</a>
+        </div>
+        <a href="{{ switch_space_url }}" class="registration-back">{{ other_role | capitalize }} Space</a>
+        <a href="/" class="registration-back">
+          <span aria-hidden="true">←</span>
+          <span>Back to Home</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="registration-layout">
+    <section class="registration-panel" aria-labelledby="registration-heading">
+      <div class="registration-panel-inner">
+        <header class="registration-intro">
+          <div class="registration-intro-head">
+            <div>
+              <span class="registration-eyebrow">{{ space_label | default(role_label ~ ' Portal') }}</span>
+              <h1 id="registration-heading">{{ page_heading | default('Create ' ~ role_label ~ ' Account') }}</h1>
+            </div>
+            {% if join_code %}
+            <span class="registration-badge-pill">Join Code: {{ join_code }}</span>
+            {% elif header_badge %}
+            <span class="registration-badge-pill">{{ header_badge }}</span>
+            {% endif %}
+          </div>
+          <p style="margin-top:10px;">{{ form_description }}</p>
+        </header>
+        {% block form %}{% endblock %}
+        <footer class="registration-footer">
+          {% block footer_links %}
+          <span>Already registered? <a class="reg-primary-link" href="{{ sign_in_url }}">Sign in</a></span>
+          <a href="{{ switch_space_url }}">Register as {{ other_role | capitalize }} →</a>
+          {% endblock %}
+        </footer>
+      </div>
+    </section>
+
+    <aside class="registration-hero" aria-label="{{ role_label }} Space">
+      <div class="registration-hero-inner">
+        <div class="registration-hero-copy">
+          <p class="registration-role"><span></span>{{ right_eyebrow | default(space_label | default(role_label ~ ' Space')) }}</p>
+          <p class="registration-hero-title">{{ hero_title }}</p>
+          <p class="registration-hero-mobile-title" aria-hidden="true">{{ mobile_heading | default('Create ' ~ role_label ~ ' Account') }}</p>
+          <p class="registration-hero-description">{{ hero_description }}</p>
+          <p class="registration-hero-mobile-description">{{ form_description }}</p>
+        </div>
+        <img class="registration-illustration" src="/static/assets/{{ hero_image }}" alt="" width="1376" height="768" fetchpriority="high">
+        <ul class="registration-features">
+          {% for label in features %}
+          <li><span class="registration-check" aria-hidden="true">✓</span><span>{{ label }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

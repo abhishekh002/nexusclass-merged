@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/static/css/studio_notes.css">
+  <script src="/static/vendor/markdown-it/markdown-it.min.js" defer></script>
+  <script src="/static/vendor/katex/katex.min.js" defer></script>
+  <script src="/static/js/studio_notes.js" defer></script>
+  <title>Subject Notes Reader — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  <!-- Contextual Student Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/student" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Student Space</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span id="reader-subj-code" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">NOTES</span>
+          <span id="reader-subj-name" class="hidden sm:inline font-headline text-headline-sm text-light-on-surface truncate">Course Notes Reader</span>
+        </div>
+      </div>
+
+      <a id="reader-studio-link" href="/studio" class="inline-flex items-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm md:text-label-lg hover:bg-light-primary-container shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span>Open in AI Studio</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+
+    <!-- Left Course Timeline -->
+    <aside class="lg:col-span-4 bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-title text-title-md text-light-on-surface">Course Timeline</h2>
+        <span id="reader-att-badge" class="font-mono text-mono-sm text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full tabular-nums">Enrolled</span>
+      </div>
+
+      <select id="reader-subject-filter" onchange="renderTimeline()" class="rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-2 font-body text-body-md text-light-on-surface">
+        <option value="">All Enrolled Subjects</option>
+      </select>
+
+      <div id="reader-timeline-list" class="flex flex-col gap-gutter-xs">
+        <p class="font-body text-body-md text-light-on-surface-variant">Loading course notes...</p>
+      </div>
+    </aside>
+
+    <!-- Right Interactive Notes Reader -->
+    <section class="lg:col-span-8 bg-light-surface-container-lowest rounded-2xl p-gutter-lg md:p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+        <div>
+          <span id="lec-meta" class="font-mono text-mono-sm text-light-secondary">Select a lecture note from the timeline</span>
+          <h1 id="lec-title" class="font-headline text-headline-md md:text-headline-lg text-light-on-surface mt-1">Interactive Notes Reader</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <button id="reader-listen-btn" type="button" onclick="window.NX.toggleSpeak(this, window._activeNoteText || 'Select a lecture note first.')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">play_arrow</span>
+            <span data-tts-label>Listen</span>
+          </button>
+          <button id="reader-eli5-btn" type="button" onclick="runPageEli5()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">lightbulb</span>
+            <span>ELI5</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="lec-content" class="studio-answer-content max-w-prose">
+        <p class="font-body text-body-md text-light-on-surface-variant">Choose any lecture note on the left to read formatted Markdown, equations, and generate practice MCQs.</p>
+      </div>
+
+      <div id="lec-ai-box" class="hidden rounded-2xl p-gutter-md bg-light-surface-container-low border border-light-outline-variant flex-col gap-gutter-sm"></div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+        <button id="reader-quiz-btn" type="button" onclick="runPageQuiz()" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">Practice 3 MCQs</button>
+        <a id="reader-download-link" href="#" class="hidden px-gutter-lg py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container">Download Original</a>
+        <a href="/examspace" class="px-gutter-lg py-2.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container">Open ExamSpace Pre-Flight</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const INITIAL_SUBJECT_ID = {{ (subject_id or '') | tojson }};
+    let R_SUBJECTS = [];
+    let R_NOTES = [];
+    let ACTIVE_NOTE_ID = null;
+    window._activeNoteText = '';
+
+    function renderTimeline() {
+      const filter = document.getElementById('reader-subject-filter').value;
+      const list = document.getElementById('reader-timeline-list');
+      const items = R_NOTES.filter((n) => !filter || String(n.subject_id) === String(filter));
+      const subj = R_SUBJECTS.find((s) => String(s.subject_id) === String(filter));
+      if (subj) {
+        document.getElementById('reader-subj-code').textContent = subj.subject_code || 'COURSE';
+        document.getElementById('reader-subj-name').textContent = subj.name || 'Course Notes';
+        document.getElementById('reader-att-badge').textContent = `${subj.attendance_pct}% Attendance`;
+      }
+      if (items.length === 0) {
+        list.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">No lecture notes uploaded for this selection yet.</p>';
+        return;
+      }
+      list.innerHTML = items.map((n) => `
+        <button type="button" onclick="selectLectureNote('${window.NX.esc(n.id)}', this)" class="lec-btn text-left p-gutter-md rounded-xl border ${String(n.id) === String(ACTIVE_NOTE_ID) ? 'border-light-secondary bg-light-secondary-container' : 'border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low'} transition-colors">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">${window.NX.esc(n.subject_name)}</span>
+          <p class="font-title text-title-md text-light-on-surface mt-0.5">${window.NX.esc(n.title)}</p>
+        </button>
+      `).join('');
+    }
+
+    async function selectLectureNote(noteId, btn) {
+      ACTIVE_NOTE_ID = noteId;
+      document.querySelectorAll('.lec-btn').forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle('border-light-secondary', active);
+        el.classList.toggle('bg-light-secondary-container', active);
+        el.classList.toggle('border-light-outline-variant', !active);
+        el.classList.toggle('bg-light-surface', !active);
+      });
+      document.getElementById('lec-ai-box').classList.add('hidden');
+      const res = await fetch(`/api/student/notes/${encodeURIComponent(noteId)}/content`);
+      const data = await res.json();
+      if (!data.ok) return window.NX.toast(data.error || 'Could not load note.', 'error');
+      const note = data.note;
+      const content = data.content || note.description || 'No readable text extracted.';
+      window._activeNoteText = content;
+      document.getElementById('lec-meta').textContent = `${note.subject_name} · ${note.teacher_name}`;
+      document.getElementById('lec-title').textContent = note.title;
+      document.getElementById('reader-studio-link').href = `/studio?prompt=${encodeURIComponent('Help me master: ' + note.title)}`;
+      const body = document.getElementById('lec-content');
+      if (window.NXStudioNotes) window.NXStudioNotes.renderInto(body, content);
+      else body.innerHTML = window.NX.renderMarkdown(content);
+
+      const dl = document.getElementById('reader-download-link');
+      if (note.file_path) {
+        dl.href = `/api/student/notes/${encodeURIComponent(note.id)}/download`;
+        dl.classList.remove('hidden');
+      } else {
+        dl.classList.add('hidden');
+      }
+    }
+
+    async function runPageEli5() {
+      if (!ACTIVE_NOTE_ID) return window.NX.toast('Select a lecture note first.', 'warning');
+      const box = document.getElementById('lec-ai-box');
+      box.classList.remove('hidden'); box.classList.add('flex');
+      box.innerHTML = '<span class="font-mono text-mono-sm">Generating ELI5 explanation...</span>';
+      const res = await fetch(`/api/student/notes/${encodeURIComponent(ACTIVE_NOTE_ID)}/eli5`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) { box.innerHTML = `<span class="text-light-error">${window.NX.esc(data.error)}</span>`; return; }
+      box.innerHTML = `<span class="font-mono text-mono-sm text-light-secondary">ELI5 BREAKDOWN</span>` + window.NX.renderMarkdown(data.explanation);
+    }
+
+    async function runPageQuiz() {
+      if (!ACTIVE_NOTE_ID) return window.NX.toast('Select a lecture note first.', 'warning');
+      const box = document.getElementById('lec-ai-box');
+      box.classList.remove('hidden'); box.classList.add('flex');
+      box.innerHTML = '<span class="font-mono text-mono-sm">Generating 3 practice MCQs...</span>';
+      const res = await fetch(`/api/student/notes/${encodeURIComponent(ACTIVE_NOTE_ID)}/quiz`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok || !data.questions?.length) { box.innerHTML = '<span class="text-light-error">Could not generate quiz.</span>'; return; }
+      box.innerHTML = '<span class="font-mono text-mono-sm text-light-secondary">PRACTICE QUIZ</span>' +
+        data.questions.map((q, qi) => `
+          <div class="p-3 rounded-xl bg-light-surface border border-light-outline-variant flex flex-col gap-1.5">
+            <div class="font-title text-title-md">${qi + 1}. ${window.NX.esc(q.question)}</div>
+            <div class="flex flex-col gap-1">
+              ${q.options.map((opt, oi) => `
+                <button type="button" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('bg-success-container','bg-light-error-container')); this.classList.add(${oi === q.answer_index} ? 'bg-success-container' : 'bg-light-error-container');" class="text-left px-3 py-1.5 rounded-lg border border-light-outline-variant text-body-md hover:bg-light-surface-container-low">
+                  ${window.NX.esc(opt)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const res = await fetch('/api/student/dashboard');
+      if (res.status === 401) { location.href = '/student/auth'; return; }
+      const data = await res.json();
+      R_SUBJECTS = data.subjects || [];
+      R_NOTES = data.notes || [];
+      const sel = document.getElementById('reader-subject-filter');
+      sel.innerHTML = '<option value="">All Enrolled Subjects</option>' + R_SUBJECTS.map((s) =>
+        `<option value="${window.NX.esc(s.subject_id)}" ${String(s.subject_id) === String(INITIAL_SUBJECT_ID) ? 'selected' : ''}>${window.NX.esc(s.name)} (${window.NX.esc(s.subject_code)})</option>`
+      ).join('');
+      renderTimeline();
+      const first = R_NOTES.find((n) => !INITIAL_SUBJECT_ID || String(n.subject_id) === String(INITIAL_SUBJECT_ID));
+      if (first) {
+        const firstBtn = document.querySelector('.lec-btn');
+        selectLectureNote(first.id, firstBtn);
+      }
+    });
+  </script>
+</body>
+</html>

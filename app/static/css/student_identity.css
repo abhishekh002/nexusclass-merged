@@ -1,0 +1,84 @@
+.student-identity {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #E4E4E7;
+  border-radius: 16px;
+  background: #F8F8FA;
+  color: #0F1012;
+}
+.student-identity [hidden] { display: none !important; }
+.student-identity-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.student-identity-title h2 {
+  margin: 0;
+  font: 600 16px/1.35 "DM Sans", sans-serif;
+  color: #0F1012;
+}
+.student-identity-title [role=status] {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #DCFCE7;
+  color: #14532D;
+  font: 500 12px/1.3 "IBM Plex Mono", monospace;
+}
+.student-identity p { margin: 0; color: #52525B; font-size: 13px; }
+.student-identity [role=status] { font-size: 12px; font-weight: 500; }
+.student-identity-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #E4E4E7;
+  background: #0F1012;
+}
+.student-identity-viewport :is(video, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.student-identity-viewport video { aspect-ratio: auto 4 / 3; object-fit: cover; }
+.student-identity-viewport img {
+  max-height: min(60svh, 420px);
+  object-fit: cover;
+}
+.student-identity-actions, .student-identity-voice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.student-identity-voice {
+  padding-top: 12px;
+  border-top: 1px solid #E4E4E7;
+}
+.student-identity button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 1px solid #E4E4E7;
+  border-radius: 9999px;
+  padding: 8px 18px;
+  background: #FFFFFF;
+  color: #0F1012;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.student-identity #capture-face-btn {
+  background: #0F1012;
+  border-color: #0F1012;
+  color: #FFFFFF;
+}
+.student-identity #capture-face-btn:hover { background: #27272A; }
+.student-identity button:hover { background: #F4F4F6; }
+.student-identity button:focus-visible { outline: 2px solid #0F1012; outline-offset: 2px; }
+.student-identity button:disabled { cursor: wait; opacity: .62; }
+.student-identity audio { width: 100%; }
+@media (max-width: 540px) {
+  .student-identity-actions button { flex: 1 1 auto; }
+  .student-identity button { min-height: 44px; }
+}

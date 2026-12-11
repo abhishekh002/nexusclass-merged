@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Nexusclass AI — Studio Classroom Platform</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+  {% set active_nav = 'home' %}
+  {% include "_header.html" %}
+
+  {% if auto_enroll_msg %}
+  <div class="max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin pt-gutter-md">
+    <div class="p-gutter-md rounded-xl bg-warning-container text-on-warning-container font-body text-body-md">
+      {{ auto_enroll_msg }}
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="top" class="flex-1 flex flex-col">
+    <!-- Monumental Studio Hero on Micro-Grid (Desktop & Mobile Fitting) -->
+    <section class="studio-grid-bg border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-section lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md md:gap-gutter-lg">
+          <span role="status" class="inline-flex items-center gap-gutter-sm px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant w-fit">
+            <span class="w-2 h-2 rounded-full bg-accent animate-pulse-ring" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm uppercase">Studio Classroom Platform</span>
+          </span>
+
+          <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+            Pure classroom flow, max clarity.
+          </h1>
+
+          <p class="font-body text-body-md md:text-body-lg text-light-on-surface-variant max-w-xl text-pretty">
+            Use smart tools that take the grind out of teaching and study—uniting biometric attendance, fullscreen ExamSpace proctoring, and an AI Learning Studio in one workspace.
+          </p>
+
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-gutter-sm sm:gap-gutter-md pt-gutter-xs">
+            <a href="{{ '/student' if student else '/student/auth' }}" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3 md:py-3.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span>{{ 'Open Student Space' if student else 'Enter Student Space' }}</span>
+            </a>
+            <a href="{{ '/teacher' if teacher else '/teacher/auth' }}" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3 md:py-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+              <span>{{ 'Open Teacher Space' if teacher else 'Enter Teacher Space' }}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Visual Frame + Animated Interactive Stub -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="relative rounded-2xl border border-light-outline-variant bg-light-surface p-gutter-sm">
+            <div class="relative overflow-hidden rounded-xl studio-grid-bg bg-light-surface-container-low h-48 sm:h-64 md:h-72">
+              <img src="/static/assets/hero-mobile.png" alt="Nexusclass AI classroom desk and biometric verification preview" class="w-full h-full object-cover opacity-90">
+              <svg viewBox="0 0 480 288" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <path d="M24 188 C 72 188, 88 86, 128 86 S 184 218, 224 178 S 288 58, 336 106 S 400 208, 456 130" fill="none" stroke="#4338CA" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+                <circle cx="128" cy="86" r="4" fill="#0F1012"/>
+                <circle cx="336" cy="106" r="4" fill="#4338CA"/>
+              </svg>
+              <div class="absolute top-3 right-3 inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface border border-light-on-surface-variant/40 animate-float-delayed">
+                <span class="w-2 h-2 rounded-full bg-accent animate-pulse-ring" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm">AI Notes Synced</span>
+              </div>
+            </div>
+
+            <!-- Floating Animated Telemetry Stub -->
+            <div class="mt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-sm sm:p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant animate-float-subtle">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-success-container text-on-success-container shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">face</span>
+                </span>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Face-ID Roll Call</p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">41 / 43 verified in 3.2s</p>
+                </div>
+              </div>
+              <button type="button" id="stub-toggle-btn" aria-pressed="true" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); const lbl = this.querySelector('span'); lbl.textContent = this.getAttribute('aria-pressed') === 'true' ? 'SYNC ON' : 'SYNC OFF'; this.classList.toggle('bg-light-primary'); this.classList.toggle('text-light-on-primary'); this.classList.toggle('bg-light-surface-container-high'); this.classList.toggle('text-light-on-surface');" class="px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm transition-colors duration-state-change">
+                <span>SYNC ON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Capability Ticker Strip -->
+      <div class="border-t border-light-outline-variant bg-light-surface-container-low overflow-hidden py-3">
+        <div class="flex whitespace-nowrap animate-marquee gap-gutter-xl font-mono text-mono-sm text-light-on-surface-variant">
+          <span>FACE-ID ROLL CALL</span><span>·</span>
+          <span>EXAMSPACE 3-STRIKE GUARD</span><span>·</span>
+          <span>BLACKBOARD TO NOTES</span><span>·</span>
+          <span>AI LEARNING STUDIO</span><span>·</span>
+          <span>TELEGRAM ALERTS</span><span>·</span>
+          <span>GPA FORECASTER</span><span>·</span>
+          <span>FACE-ID ROLL CALL</span><span>·</span>
+          <span>EXAMSPACE 3-STRIKE GUARD</span><span>·</span>
+          <span>BLACKBOARD TO NOTES</span><span>·</span>
+          <span>AI LEARNING STUDIO</span><span>·</span>
+          <span>TELEGRAM ALERTS</span><span>·</span>
+          <span>GPA FORECASTER</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- High-Contrast Obsidian Dark Interactive Workspace Stage -->
+    <section id="live-stage" class="bg-light-inverse-surface text-light-inverse-on-surface border-b border-light-on-surface-variant/30">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-section flex flex-col gap-gutter-lg md:gap-gutter-xl">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-display-md-mobile md:text-display-md text-light-inverse-on-surface">An intuitive classroom canvas</h2>
+            <p class="font-body text-body-md md:text-body-lg text-light-inverse-on-surface/80 max-w-xl">Switch between student, faculty, and ExamSpace views to inspect live attendance, scheduled exams, and AI notes.</p>
+          </div>
+
+          <div role="tablist" aria-label="Preview role" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-primary-container border border-light-on-surface-variant/40">
+            <button role="tab" id="preview-tab-student" aria-selected="true" aria-controls="preview-panel-student" tabindex="0" data-tab-target="preview-panel-student" class="px-gutter-md md:px-gutter-lg py-2 rounded-full bg-light-surface text-light-primary font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              Student View
+            </button>
+            <button role="tab" id="preview-tab-teacher" aria-selected="false" aria-controls="preview-panel-teacher" tabindex="-1" data-tab-target="preview-panel-teacher" class="px-gutter-md md:px-gutter-lg py-2 rounded-full text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              Teacher View
+            </button>
+            <button role="tab" id="preview-tab-examspace" aria-selected="false" aria-controls="preview-panel-examspace" tabindex="-1" data-tab-target="preview-panel-examspace" class="px-gutter-md md:px-gutter-lg py-2 rounded-full text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface font-body text-label-sm sm:text-label-lg transition-colors duration-state-change">
+              ExamSpace
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Preview Panel -->
+        <div role="tabpanel" id="preview-panel-student" aria-labelledby="preview-tab-student" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md md:gap-gutter-lg">
+          <div class="md:col-span-4 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">GPA FORECASTER</span>
+              <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-success text-on-success tabular-nums">94.8%</span>
+            </div>
+            <div>
+              <p class="font-headline text-display-md-mobile md:text-display-md text-light-inverse-on-surface tabular-nums">3.86 GPA</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75 mt-1">Face-ID and voiceprint verified across active subjects.</p>
+            </div>
+            <a href="{{ '/student' if student else '/student/auth' }}" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-light-inverse-primary hover:underline">
+              <span>Open Student Space</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="md:col-span-4 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">EXAMSPACE LIVE</span>
+              <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-warning text-on-warning">3-Strike Guard</span>
+            </div>
+            <div>
+              <p class="font-headline text-headline-md text-light-inverse-on-surface">Fullscreen Proctored Tests</p>
+              <p class="font-mono text-mono-md text-light-inverse-on-surface/75 mt-1 tabular-nums">Camera &amp; mic pre-flight · Local timezone</p>
+            </div>
+            <a href="/examspace" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-light-inverse-primary hover:underline">
+              <span>Open ExamSpace Pre-Flight</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="md:col-span-4 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">AI LEARNING STUDIO</span>
+              <span class="material-symbols-outlined text-light-inverse-primary" aria-hidden="true">auto_awesome</span>
+            </div>
+            <div>
+              <p class="font-headline text-headline-md text-light-inverse-on-surface">Understand, Notes, Plan &amp; Practice</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75 mt-1">Structured Markdown notes, ELI5 breakdowns, and practice MCQs.</p>
+            </div>
+            <a href="/studio" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-light-inverse-primary hover:underline">
+              <span>Launch AI Studio</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Teacher Preview Panel -->
+        <div role="tabpanel" id="preview-panel-teacher" aria-labelledby="preview-tab-teacher" hidden class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md md:gap-gutter-lg">
+          <div class="md:col-span-4 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">BIOMETRIC ROLL CALL</span>
+              <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-success text-on-success tabular-nums">128-D Face ID</span>
+            </div>
+            <div>
+              <p class="font-headline text-display-md-mobile md:text-display-md text-light-inverse-on-surface tabular-nums">Panoramic</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75 mt-1">Multi-photo classroom capture or voice roll call with review before saving.</p>
+            </div>
+            <a href="{{ '/teacher' if teacher else '/teacher/auth' }}" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-light-inverse-primary hover:underline">
+              <span>Enter Teacher Space</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="md:col-span-4 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">BLACKBOARD CONVERTER</span>
+              <span class="material-symbols-outlined text-light-inverse-primary" aria-hidden="true">photo_camera</span>
+            </div>
+            <div>
+              <p class="font-headline text-headline-md text-light-inverse-on-surface">Whiteboard to Clean Notes</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75 mt-1">Snap a board photo to publish formatted Markdown notes directly to students.</p>
+            </div>
+            <span class="font-body text-label-lg text-light-inverse-on-surface">Auto-synced to subjects</span>
+          </div>
+
+          <div class="md:col-span-4 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">TELEGRAM ALERTS</span>
+              <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-light-secondary text-light-on-secondary">Webhook Ready</span>
+            </div>
+            <div>
+              <p class="font-headline text-headline-md text-light-inverse-on-surface">Instant Class Broadcasts</p>
+              <p class="font-body text-body-md text-light-inverse-on-surface/75 mt-1">Notify students automatically when ExamSpace live tests open or results publish.</p>
+            </div>
+            <button type="button" onclick="window.openTelegramConfigModal()" class="text-left font-body text-label-lg text-light-inverse-primary hover:underline">Configure Telegram Alerts →</button>
+          </div>
+        </div>
+
+        <!-- ExamSpace Preview Panel -->
+        <div role="tabpanel" id="preview-panel-examspace" aria-labelledby="preview-tab-examspace" hidden class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md md:gap-gutter-lg items-center">
+          <div class="md:col-span-7 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="font-mono text-mono-sm text-light-inverse-primary uppercase">EXAMSPACE</span>
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface/70">/exam/test/&lt;UUID&gt;</span>
+            </div>
+            <h3 class="font-headline text-headline-lg text-light-inverse-on-surface">Proctored exams built for focus.</h3>
+            <p class="font-body text-body-md text-light-inverse-on-surface/80">Share unique test links with local timezone countdowns, camera &amp; mic pre-flight checks, fullscreen lock, 3-violation auto-submit, automated MCQ &amp; Gemini theory grading, and CSV export.</p>
+          </div>
+          <div class="md:col-span-5 rounded-xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface/70">Policy</span>
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface tabular-nums">1 attempt / email</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface/70">Integrity</span>
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface tabular-nums">3-Strike Lock</span>
+            </div>
+            <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+              <a href="/examspace" class="flex-1 text-center px-gutter-md py-2.5 rounded-full bg-light-surface text-light-primary font-body text-label-lg hover:bg-light-surface-container">Pre-Flight</a>
+              <a href="/exam" class="flex-1 text-center px-gutter-md py-2.5 rounded-full border border-light-on-surface-variant/40 text-light-inverse-on-surface font-body text-label-lg hover:bg-light-primary">Launch /exam</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Step Classroom Flow Timeline -->
+        <div class="rounded-2xl border border-light-on-surface-variant/40 bg-light-primary-container p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-inverse-primary">HOW A LECTURE FLOWS</span>
+            <span id="flow-detail-text" class="font-body text-body-md text-light-inverse-on-surface/85">Step 1: Panoramic camera matches student faces in seconds.</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter-md">
+            <button type="button" onclick="selectFlowStep(this, 'Step 1: Panoramic camera matches student faces in seconds.')" class="flow-step rounded-xl border border-light-inverse-primary bg-light-inverse-surface p-gutter-md text-left transition-transform duration-state-change hover:-translate-y-0.5">
+              <span class="font-mono text-mono-sm text-light-inverse-primary">01 · CAPTURE</span>
+              <p class="font-title text-title-md text-light-inverse-on-surface mt-1">Biometric Roll Call</p>
+            </button>
+            <button type="button" onclick="selectFlowStep(this, 'Step 2: AI converts whiteboard equations into clean Markdown notes.')" class="flow-step rounded-xl border border-light-on-surface-variant/40 bg-light-inverse-surface p-gutter-md text-left transition-transform duration-state-change hover:-translate-y-0.5">
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface/70">02 · CONVERT</span>
+              <p class="font-title text-title-md text-light-inverse-on-surface mt-1">Blackboard to Notes</p>
+            </button>
+            <button type="button" onclick="selectFlowStep(this, 'Step 3: Students practice with ELI5 breakdowns and generated MCQs.')" class="flow-step rounded-xl border border-light-on-surface-variant/40 bg-light-inverse-surface p-gutter-md text-left transition-transform duration-state-change hover:-translate-y-0.5">
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface/70">03 · STUDY</span>
+              <p class="font-title text-title-md text-light-inverse-on-surface mt-1">AI Learning Studio</p>
+            </button>
+            <button type="button" onclick="selectFlowStep(this, 'Step 4: Fullscreen ExamSpace enforces 3-strike integrity and CSV export.')" class="flow-step rounded-xl border border-light-on-surface-variant/40 bg-light-inverse-surface p-gutter-md text-left transition-transform duration-state-change hover:-translate-y-0.5">
+              <span class="font-mono text-mono-sm text-light-inverse-on-surface/70">04 · ASSESS</span>
+              <p class="font-title text-title-md text-light-inverse-on-surface mt-1">ExamSpace Proctoring</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crisp Architectural Bento Grid -->
+    <section id="examspace" class="max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-section">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <h2 class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">Discover the full platform</h2>
+          <p class="font-body text-body-md md:text-body-lg text-light-on-surface-variant mt-gutter-xs max-w-prose">Six modular capabilities engineered for clarity, speed, and academic integrity.</p>
+        </div>
+        <a href="/studio" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">Start Creating</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
+        <article class="md:col-span-7 bg-light-surface-container-low border border-light-outline-variant rounded-xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-secondary">01 / AI LEARNING STUDIO</span>
+              <h3 class="font-headline text-headline-md text-light-on-surface">Understand, Notes, Plan, and Practice</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Upload lecture PDFs, DOCX, PPTX, or board images to generate plain-language explanations, structured study guides, and timed practice MCQs.</p>
+            </div>
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">psychology</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm text-light-on-surface">ELI5 Explanations</span>
+            <span class="px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm text-light-on-surface">Audio Playback</span>
+            <span class="px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm text-light-on-surface">MCQ Generator</span>
+          </div>
+        </article>
+
+        <article class="md:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-secondary">02 / BIOMETRIC ATTENDANCE</span>
+              <h3 class="font-headline text-headline-md text-light-on-surface">Face &amp; voice check-in</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Take panoramic classroom roll call or verify student voiceprints in seconds, with full review before saving.</p>
+            </div>
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">face</span>
+            </span>
+          </div>
+          <div class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Multi-angle deduplicated Face ID &amp; CSV logs</div>
+        </article>
+
+        <article class="md:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-secondary">03 / EXAMSPACE</span>
+              <h3 class="font-headline text-headline-md text-light-on-surface">Proctored live tests</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Camera and mic pre-flight checks, fullscreen enforcement, 3-strike violation tracking, and instant CSV export.</p>
+            </div>
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield_lock</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">Single-attempt &amp; local-timezone scheduled</span>
+            <a href="/examspace" class="font-body text-label-lg text-light-secondary hover:underline">Open Pre-Flight →</a>
+          </div>
+        </article>
+
+        <article id="telegram-alerts" class="md:col-span-7 bg-light-surface-container-low border border-light-outline-variant rounded-xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-light-on-surface text-headline-md" aria-hidden="true">assignment_turned_in</span>
+              <h3 class="font-title text-title-md text-light-on-surface mt-1">Assessment Tracking</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Submit work, view published grades, and read AI-assisted feedback.</p>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">notifications_active</span>
+              <h3 class="font-title text-title-md text-light-on-surface mt-1">Telegram Alerts</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-balance">Automated alerts for live tests, attendance, and new notes.</p>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-light-on-surface text-headline-md" aria-hidden="true">qr_code_2</span>
+              <h3 class="font-title text-title-md text-light-on-surface mt-1">Subject Join Codes</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Enroll in seconds with a subject code or QR link.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">MTProto &amp; Bot API · Resend 3-Step Password Reset</span>
+            <button type="button" onclick="window.openTelegramConfigModal()" class="px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm hover:bg-light-primary-container">Configure Telegram Alerts</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5-Surface Architecture Strip -->
+    <section id="architecture" class="max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin pb-gutter-xl md:pb-section">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-stretch">
+        <a href="/student/auth?mode=register" class="rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md hover:border-light-primary transition-colors flex flex-col justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-light-secondary">01 · ENROLL</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-1">Student Registration</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1">Face ID + optional voiceprint.</p>
+          </div>
+          <span class="font-body text-label-sm text-light-primary">Register →</span>
+        </a>
+        <a href="/teacher/auth?mode=register" class="rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md hover:border-light-primary transition-colors flex flex-col justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-light-secondary">02 · FACULTY</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-1">Teacher Registration</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1">Academic email &amp; 3-step OTP reset.</p>
+          </div>
+          <span class="font-body text-label-sm text-light-primary">Register →</span>
+        </a>
+        <a href="/student" class="rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md hover:border-light-primary transition-colors flex flex-col justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-light-secondary">03 · STUDENT</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-1">Student Space</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1">Subjects, notes, GPA &amp; buddies.</p>
+          </div>
+          <span class="font-body text-label-sm text-light-primary">Open →</span>
+        </a>
+        <a href="/teacher" class="rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md hover:border-light-primary transition-colors flex flex-col justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-light-secondary">04 · TEACHER</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-1">Teacher Space</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1">Roll call, builder, AI grading.</p>
+          </div>
+          <span class="font-body text-label-sm text-light-primary">Open →</span>
+        </a>
+        <a href="/examspace" class="rounded-xl border border-light-outline-variant bg-light-inverse-surface text-light-inverse-on-surface p-gutter-md hover:opacity-95 transition-opacity flex flex-col justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-light-inverse-primary">05 · EXAMSPACE</span>
+            <h3 class="font-title text-title-md text-light-inverse-on-surface mt-1">Live Proctoring</h3>
+            <p class="font-body text-body-md text-light-inverse-on-surface/75 mt-1">Pre-flight &amp; 3-strike fullscreen.</p>
+          </div>
+          <span class="font-body text-label-sm text-light-inverse-primary">Enter →</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="border-t border-light-outline-variant bg-light-surface">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm text-light-on-surface-variant font-body text-body-md">
+        <span class="material-symbols-outlined text-light-on-surface" aria-hidden="true">menu_book</span>
+        <span>Nexusclass AI · Studio Classroom Platform</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-lg font-body text-body-md text-light-on-surface-variant">
+        <a href="/student" class="hover:text-light-on-surface">Student Space</a>
+        <a href="/teacher" class="hover:text-light-on-surface">Teacher Space</a>
+        <a href="/studio" class="hover:text-light-on-surface">AI Studio</a>
+        <a href="/examspace" class="hover:text-light-on-surface">ExamSpace</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('[role="tab"][data-tab-target]');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('data-tab-target');
+          tabs.forEach((t) => {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.setAttribute('tabindex', selected ? '0' : '-1');
+            t.classList.toggle('bg-light-surface', selected);
+            t.classList.toggle('text-light-primary', selected);
+            t.classList.toggle('text-light-inverse-on-surface/80', !selected);
+          });
+          panels.forEach((p) => {
+            if (p.id === targetId) p.removeAttribute('hidden');
+            else p.setAttribute('hidden', '');
+          });
+        });
+      });
+    })();
+
+    function selectFlowStep(btn, detail) {
+      const textEl = document.getElementById('flow-detail-text');
+      if (textEl) textEl.textContent = detail;
+      document.querySelectorAll('.flow-step').forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle('border-light-inverse-primary', active);
+        el.classList.toggle('border-light-on-surface-variant/40', !active);
+        const label = el.querySelector('span');
+        if (label) {
+          label.classList.toggle('text-light-inverse-primary', active);
+          label.classList.toggle('text-light-inverse-on-surface/70', !active);
+        }
+      });
+    }
+
+    window.playHomeWalkthrough = function () {
+      const stage = document.getElementById('live-stage');
+      const steps = Array.from(document.querySelectorAll('.flow-step'));
+      if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!steps.length) return;
+      let index = 0;
+      const play = () => {
+        steps[index].click();
+        index += 1;
+        if (index < steps.length) window.setTimeout(play, 1100);
+      };
+      window.setTimeout(play, 350);
+    };
+  </script>
+</body>
+</html>

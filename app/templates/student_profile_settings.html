@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Profile &amp; Settings — Nexusclass AI</title>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col antialiased">
+  <!-- Contextual Student Header -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <a href="/student" class="inline-flex items-center gap-gutter-xs px-3 md:px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-label-sm md:text-label-lg hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Student Space</span>
+        </a>
+        <span class="font-headline text-headline-sm text-light-on-surface truncate">Profile &amp; Settings</span>
+      </div>
+
+      <button type="button" onclick="saveStudentSettings()" class="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+        Save Changes
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg md:gap-gutter-xl">
+
+    <div id="settings-saved-banner" role="status" class="hidden rounded-xl bg-success-container text-on-success-container p-gutter-md font-body text-body-md flex items-center justify-between gap-3">
+      <span id="settings-saved-text">Profile and notification preferences saved.</span>
+      <button type="button" onclick="document.getElementById('settings-saved-banner').classList.add('hidden')" class="font-body text-label-lg underline shrink-0">Dismiss</button>
+    </div>
+
+    <!-- Identity Block -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="w-16 h-16 rounded-full bg-light-primary text-light-on-primary font-headline text-headline-md flex items-center justify-center shrink-0">
+          {{ (student.name or 'S')[:1] | upper }}
+        </span>
+        <div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md md:text-headline-lg text-light-on-surface">{{ student.name }}</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Verified</span>
+          </div>
+          <p class="font-mono text-mono-sm md:text-mono-md text-light-on-surface-variant tabular-nums">{{ student.registration_number or 'NX-STUDENT' }}</p>
+        </div>
+      </div>
+      <span id="settings-courses-badge" class="font-mono text-mono-sm px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container tabular-nums">Loading courses...</span>
+    </section>
+
+    <!-- Biometric Credentials -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Biometric Enrollment</h2>
+      <div class="divide-y divide-light-outline-variant/50">
+        <div class="py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">Face ID Embedding</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Used for classroom roll call, quick sign-in, and ExamSpace pre-flight.</p>
+          </div>
+          <a href="/student/auth" class="px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">Verify Face ID</a>
+        </div>
+        <div class="py-3 flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">Voiceprint Verification</p>
+              <p id="settings-voice-status" class="font-body text-body-md text-light-on-surface-variant">
+                {{ 'Voiceprint active. Re-record anytime in a quiet room.' if student.has_voice else 'Optional backup for audio attendance check-ins.' }}
+              </p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <button id="settings-voice-rec" type="button" onclick="toggleSettingsVoice()" class="px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface font-body text-label-sm hover:bg-light-surface-container">
+                Re-record Voiceprint
+              </button>
+              <button id="settings-voice-save" type="button" onclick="uploadSettingsVoice()" class="hidden px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm">
+                Save Voiceprint
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telegram & ExamSpace Alerts -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Telegram &amp; ExamSpace Alerts</h2>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-body text-label-sm text-light-on-surface-variant">Connected Telegram Handle</span>
+        <input id="stu-tg-handle" type="text" placeholder="@student_handle" class="px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+      </label>
+      <div class="divide-y divide-light-outline-variant/50">
+        <div class="py-3 flex items-center justify-between gap-gutter-md">
+          <span class="font-body text-body-md text-light-on-surface">ExamSpace opening reminders (15m before start)</span>
+          <button type="button" onclick="togglePrefPill(this)" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">ON</button>
+        </div>
+        <div class="py-3 flex items-center justify-between gap-gutter-md">
+          <span class="font-body text-body-md text-light-on-surface">Published grades &amp; attendance summaries</span>
+          <button type="button" onclick="togglePrefPill(this)" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destructive Actions Isolated at Bottom -->
+    <section class="bg-light-surface-container-lowest rounded-2xl p-gutter-lg border border-light-error/30 flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h2 class="font-title text-title-md text-light-error">Sign Out of Student Space</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">End your current biometric session on this browser.</p>
+      </div>
+      <button type="button" onclick="fetch('/api/auth/logout', {method:'POST'}).then(()=>location.href='/')" class="px-gutter-lg py-2 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-lg">Sign Out</button>
+    </section>
+  </main>
+
+  <script>
+    let sRecorder = null;
+    let sVoiceBlob = null;
+
+    function togglePrefPill(btn) {
+      const next = btn.textContent.trim() === 'ON' ? 'OFF' : 'ON';
+      btn.textContent = next;
+      btn.classList.toggle('bg-light-primary', next === 'ON');
+      btn.classList.toggle('text-light-on-primary', next === 'ON');
+      btn.classList.toggle('bg-light-surface-container', next === 'OFF');
+      btn.classList.toggle('text-light-on-surface-variant', next === 'OFF');
+    }
+
+    function saveStudentSettings() {
+      const handle = document.getElementById('stu-tg-handle').value.trim();
+      localStorage.setItem('nx:student_tg_handle', handle);
+      document.getElementById('settings-saved-banner').classList.remove('hidden');
+      if (window.NX) window.NX.toast('Student preferences saved.', 'success');
+    }
+
+    async function toggleSettingsVoice() {
+      if (!sRecorder) sRecorder = window.NX.createWavRecorder();
+      const btn = document.getElementById('settings-voice-rec');
+      const status = document.getElementById('settings-voice-status');
+      if (!sRecorder.isRecording()) {
+        try {
+          await sRecorder.start();
+          btn.textContent = 'Stop Recording';
+          status.textContent = 'Recording... read "Nexusclass verify my attendance".';
+        } catch {
+          if (window.NX) window.NX.toast('Microphone access denied.', 'error');
+        }
+      } else {
+        sVoiceBlob = await sRecorder.stop();
+        btn.textContent = 'Re-record Voiceprint';
+        status.textContent = `Voice sample ready (${Math.round(sVoiceBlob.size / 1024)} KB).`;
+        document.getElementById('settings-voice-save').classList.remove('hidden');
+      }
+    }
+
+    async function uploadSettingsVoice() {
+      if (!sVoiceBlob) return;
+      const fd = new FormData();
+      fd.append('audio', sVoiceBlob, 'voice.wav');
+      const res = await fetch('/api/student/voice', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (window.NX) window.NX.toast(data.error || 'Could not update voiceprint.', 'error');
+        return;
+      }
+      document.getElementById('settings-voice-save').classList.add('hidden');
+      document.getElementById('settings-saved-text').textContent = data.message || 'Voiceprint updated.';
+      document.getElementById('settings-saved-banner').classList.remove('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const savedHandle = localStorage.getItem('nx:student_tg_handle');
+      if (savedHandle) document.getElementById('stu-tg-handle').value = savedHandle;
+      try {
+        const res = await fetch('/api/student/dashboard');
+        if (res.ok) {
+          const data = await res.json();
+          const n = (data.subjects || []).length;
+          document.getElementById('settings-courses-badge').textContent = `${n} Active Course${n === 1 ? '' : 's'}`;
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

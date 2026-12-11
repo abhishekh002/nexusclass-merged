@@ -1,0 +1,75 @@
+{
+  "name": "Snap-Class - Live test published alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "snap-class/live-test-published",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "4429d28d-8d31-47f7-92bd-14ea23f9d461",
+      "name": "Receive Supabase event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [240, 300],
+      "webhookId": "85e33155-d5bd-4c8a-a73b-3f1f610b89a4",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Snap-Class Supabase webhook secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const event = $json.body ?? $json;\nif (event.type && event.type !== 'INSERT') return [];\nif (event.table && event.table !== 'course_live_tests') return [];\nconst test = event.record ?? event;\nif (!test.title || !test.scheduled_start) return [];\nconst start = new Date(test.scheduled_start);\nif (Number.isNaN(start.getTime())) return [];\nconst topics = Array.isArray(test.topics) ? test.topics.filter(Boolean).join(', ') : '';\nconst lines = [\n  `📚 New Snap-Class live test: ${test.title}`,\n  `🕒 ${start.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} (India time)`,\n  `⏱ Duration: ${Number(test.duration_minutes) || 0} minutes`,\n];\nif (topics) lines.push(`Topics: ${topics}`);\nreturn [{ json: { message: lines.join('\\n') } }];"
+      },
+      "id": "e7fd400e-49d5-4b4e-9cf6-36f55da6b224",
+      "name": "Format test alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TEACHER_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "841b831b-4ad4-4d40-a610-f5a4254f8fb7",
+      "name": "Send Telegram alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Snap-Class Telegram bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive Supabase event": {
+      "main": [[{ "node": "Format test alert", "type": "main", "index": 0 }]]
+    },
+    "Format test alert": {
+      "main": [[{ "node": "Send Telegram alert", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "versionId": "f7dd04ad-c879-45cb-91ab-87c441492e74",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,57 @@
+{# Shared Studio Grotesk Desktop & Mobile Header #}
+<header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
+  <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-14 md:h-16 flex items-center justify-between gap-gutter-sm md:gap-gutter-lg">
+    <a href="/" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md px-1 shrink-0">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+      </span>
+      <span class="font-headline text-headline-sm tracking-tight text-light-on-surface whitespace-nowrap">
+        NEXUSCLASS <span class="text-light-on-surface-variant font-body text-label-sm">AI</span>
+      </span>
+    </a>
+
+    <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xs">
+      <a href="/student" {% if active_nav == 'student' %}aria-current="page" class="px-gutter-md py-2 rounded-full font-body text-label-lg bg-light-secondary-container text-light-on-secondary-container"{% else %}class="px-gutter-md py-2 rounded-full font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"{% endif %}>Student Space</a>
+      <a href="/teacher" {% if active_nav == 'teacher' %}aria-current="page" class="px-gutter-md py-2 rounded-full font-body text-label-lg bg-light-secondary-container text-light-on-secondary-container"{% else %}class="px-gutter-md py-2 rounded-full font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"{% endif %}>Teacher Space</a>
+      <a href="/examspace" {% if active_nav == 'examspace' %}aria-current="page" class="px-gutter-md py-2 rounded-full font-body text-label-lg bg-light-secondary-container text-light-on-secondary-container"{% else %}class="px-gutter-md py-2 rounded-full font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"{% endif %}>ExamSpace</a>
+      <a href="{{ '/#telegram-alerts' if active_nav != 'home' else '#telegram-alerts' }}" onclick="{% if active_nav == 'home' or active_nav == 'examspace' %}window.openTelegramConfigModal(); return false;{% endif %}" class="px-gutter-md py-2 rounded-full font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">Telegram Alerts</a>
+    </nav>
+
+    <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0 min-w-0">
+      <button type="button" onclick="window.openFeedbackModal()" class="hidden lg:inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">rate_review</span>
+        <span class="font-body text-label-lg">Feedback</span>
+      </button>
+      <button type="button" id="walkthrough-btn" onclick="if (window.playHomeWalkthrough && document.getElementById('live-stage')) { window.playHomeWalkthrough(); } else { window.openWalkthroughModal(); }" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+        <span class="font-body text-label-lg">Walkthrough</span>
+      </button>
+      <a href="/studio" {% if active_nav == 'studio' %}aria-current="page"{% endif %} class="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-3 sm:px-gutter-lg py-1.5 sm:py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span class="font-body text-label-sm sm:text-label-lg whitespace-nowrap"><span class="sm:hidden">AI Studio</span><span class="hidden sm:inline">Open AI Studio</span></span>
+      </a>
+      {% if show_logout %}
+      <button type="button" onclick="{{ show_logout }}" aria-label="Logout" title="Logout" class="hidden md:inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        <span class="font-body text-label-lg">Logout</span>
+      </button>
+      {% endif %}
+      <button type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav" id="mobile-menu-toggle" onclick="window.toggleMobileNav()" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Collapsible Mobile Nav -->
+  <nav id="mobile-nav" aria-label="Mobile navigation" hidden class="md:hidden px-gutter-md pb-gutter-md flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-sm bg-light-surface">
+    <a href="/student" class="px-3 py-2 rounded-full font-body text-label-lg {{ 'bg-light-secondary-container text-light-on-secondary-container' if active_nav == 'student' else 'text-light-on-surface hover:bg-light-surface-container-low' }}">Student Space</a>
+    <a href="/teacher" class="px-3 py-2 rounded-full font-body text-label-lg {{ 'bg-light-secondary-container text-light-on-secondary-container' if active_nav == 'teacher' else 'text-light-on-surface hover:bg-light-surface-container-low' }}">Teacher Space</a>
+    <a href="/examspace" class="px-3 py-2 rounded-full font-body text-label-lg {{ 'bg-light-secondary-container text-light-on-secondary-container' if active_nav == 'examspace' else 'text-light-on-surface hover:bg-light-surface-container-low' }}">ExamSpace</a>
+    <a href="#telegram-alerts" onclick="window.openTelegramConfigModal(); window.toggleMobileNav(); return false;" class="px-3 py-2 rounded-full font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Telegram Alerts</a>
+    <button type="button" onclick="window.openFeedbackModal(); window.toggleMobileNav();" class="px-3 py-2 rounded-full text-left font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Feedback</button>
+    <button type="button" onclick="window.openWalkthroughModal(); window.toggleMobileNav();" class="px-3 py-2 rounded-full text-left font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Walkthrough</button>
+    {% if show_logout %}
+    <button type="button" onclick="{{ show_logout }}" class="px-3 py-2 rounded-full text-left font-body text-label-lg text-light-error hover:bg-light-error-container">Logout</button>
+    {% endif %}
+  </nav>
+</header>
